@@ -1,0 +1,42 @@
+<main class="auth-page">
+  <section class="auth-card card">
+    <h1>SCEA</h1>
+    <p>Sistema de Controle de Espaços Acadêmicos</p>
+
+    @if (sessaoExpirada() === 'true') {
+      <app-alert variant="warning">Sua sessão expirou. Entre novamente para continuar.</app-alert>
+    }
+    @if (formError(); as message) {
+      <app-alert variant="error">{{ message }}</app-alert>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-form-field
+        label="E-mail"
+        inputId="login"
+        [control]="form.controls.login"
+        [required]="true"
+      >
+        <input id="login" type="email" formControlName="login" autocomplete="username" />
+      </app-form-field>
+
+      <app-form-field
+        label="Senha"
+        inputId="password"
+        [control]="form.controls.password"
+        [required]="true"
+      >
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+      </app-form-field>
+
+      <button type="submit" class="btn btn--primary btn--block" [disabled]="submitting()">
+        {{ submitting() ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+  </section>
+</main>

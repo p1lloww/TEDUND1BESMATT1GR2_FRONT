@@ -1,0 +1,29 @@
+<dialog
+  #dialog
+  class="confirm"
+  aria-labelledby="confirm-title"
+  aria-describedby="confirm-message"
+  (cancel)="cancel($event)"
+  (click)="backdropClick($event)"
+>
+  @if (service.request(); as request) {
+    <div class="confirm__body">
+      <h2 id="confirm-title" class="confirm__title">{{ request.title }}</h2>
+      <p id="confirm-message" class="confirm__message">{{ request.message }}</p>
+      <div class="confirm__actions">
+        <button type="button" class="btn btn--secondary" autofocus (click)="service.answer(false)">
+          {{ request.cancelLabel ?? 'Cancelar' }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn--danger]="request.destructive"
+          [class.btn--primary]="!request.destructive"
+          (click)="service.answer(true)"
+        >
+          {{ request.confirmLabel ?? 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  }
+</dialog>

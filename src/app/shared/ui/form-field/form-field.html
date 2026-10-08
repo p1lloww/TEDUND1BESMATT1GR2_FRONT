@@ -1,0 +1,15 @@
+<div class="field" [class.field--invalid]="!!message()">
+  <label class="field__label" [attr.for]="inputId()">
+    {{ label() }}
+    @if (required()) {
+      <span class="field__required" aria-hidden="true">*</span>
+      <span class="visually-hidden">(obrigatório)</span>
+    }
+  </label>
+  <ng-content />
+  @if (message(); as text) {
+    <p class="field__error" role="alert" [id]="inputId() + '-error'">{{ text }}</p>
+  } @else if (hint(); as text) {
+    <p class="field__hint" [id]="inputId() + '-hint'">{{ text }}</p>
+  }
+</div>

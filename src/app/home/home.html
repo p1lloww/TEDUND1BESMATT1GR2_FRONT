@@ -1,0 +1,17 @@
+<h1>Bem-vindo(a)</h1>
+<p class="home__intro">
+  Você entrou como {{ userLogin() }}. Escolha uma das áreas disponíveis para o seu perfil.
+</p>
+
+<ul class="home__cards">
+  @for (item of shortcuts(); track item.path) {
+    <li>
+      <a class="home__card card" [routerLink]="item.path">
+        <span class="home__card-title">{{ item.label }}</span>
+        <span class="home__card-description">{{ item.description }}</span>
+      </a>
+    </li>
+  } @empty {
+    <li>Nenhuma área está disponível para o seu perfil.</li>
+  }
+</ul>
