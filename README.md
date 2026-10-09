@@ -5,7 +5,7 @@ Frontend do Sistema de Controle de Espaços Acadêmicos (SCEA), desenvolvido em 
 ## Requisitos
 
 - Node.js 22.22.3 ou superior
-- npm 11 ou superior
+- npm 10 ou superior
 
 ## Instalação
 
@@ -66,7 +66,10 @@ As URLs da API são configuradas nos arquivos:
 - `src/environments/environment.development.ts`
 - `src/environments/environment.ts`
 
-Em desenvolvimento, a API utiliza `http://localhost:8080`. Em produção, utiliza `/api`.
+Nos dois ambientes a API é chamada em `/api`, na mesma origem do front, o que dispensa CORS no navegador:
+
+- **Desenvolvimento:** o `ng serve` usa o `proxy.conf.json`, que repassa `/api/**` para `http://localhost:8080` retirando o prefixo `/api` (`/api/auth/login` chega ao back como `/auth/login`). O back-end precisa estar rodando na porta 8080.
+- **Produção:** o proxy reverso Nginx (decisão D23, card GES-09) serve o build do Angular e repassa `/api/**` ao back-end, também retirando o prefixo `/api`.
 
 ## Responsabilidades
 
