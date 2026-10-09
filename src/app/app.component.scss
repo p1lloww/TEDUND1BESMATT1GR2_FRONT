@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  font-family: Arial, sans-serif;
+}
+
+header,
+main {
+  padding: 1rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+a {
+  color: #0056b3;
+}
+
+a.active {
+  font-weight: bold;
+}
