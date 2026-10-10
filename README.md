@@ -164,6 +164,12 @@ O componente permite configurar:
 
 ### Verificação do projeto
 
+Para verificar o estilo e os erros comuns de código (ESLint):
+
+```bash
+npm run lint
+```
+
 Para executar os testes:
 
 ```bash
@@ -177,3 +183,30 @@ npm run build
 ```
 
 No Windows, caso o PowerShell bloqueie os scripts do npm, utilize `npm.cmd` no lugar de `npm`.
+
+## Pipeline (CI)
+
+Todo PR, e todo push na `main`, roda o workflow [CI](.github/workflows/ci.yml) no GitHub Actions:
+
+```
+PR aberto ou atualizado
+   │
+   ▼
+npm ci (dependências com cache)
+   │
+   ▼
+ng lint ──▶ ng test ──▶ ng build (produção)
+   │           │             │
+ ESLint     testes do     compila e checa os
+            repositório   limites de tamanho (budgets)
+```
+
+Os passos rodam em sequência: se um falha, os seguintes não rodam. Não há meta de cobertura de testes no front.
+
+Como ler o resultado no PR:
+
+- **Check "CI / Lint, testes e build"** no fim do PR: verde significa que o lint passou, todos os testes passaram e a compilação de produção foi gerada. Vermelho bloqueia o merge, porque o check é obrigatório na `main`.
+- **Se ficou vermelho**, clique em _Details_ e abra o passo que falhou:
+  - **Lint**: lista arquivo, linha e regra violada. Reproduza com `npm run lint`.
+  - **Testes**: procure `FAIL` para achar o teste que quebrou. Reproduza com `npm test -- --watch=false`.
+  - **Build de produção**: erro de compilação do TypeScript/template ou estouro de budget. Reproduza com `npm run build`.
