@@ -46,8 +46,12 @@ export class PhoneMask implements ControlValueAccessor {
   private readonly element = inject(ElementRef<HTMLInputElement>);
   private readonly renderer = inject(Renderer2);
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => {
+    // replaced by registerOnChange
+  };
+  private onTouched: () => void = () => {
+    // replaced by registerOnTouched
+  };
 
   writeValue(value: string | null): void {
     this.renderer.setProperty(this.element.nativeElement, 'value', formatPhonePtBr(value));
