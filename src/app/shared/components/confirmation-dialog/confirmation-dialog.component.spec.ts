@@ -11,10 +11,7 @@ describe('ConfirmationDialog', () => {
     fixture = TestBed.createComponent(ConfirmationDialog);
     component = fixture.componentInstance;
 
-    fixture.componentRef.setInput(
-      'message',
-      'Deseja realmente executar esta ação?',
-    );
+    fixture.componentRef.setInput('message', 'Deseja realmente executar esta ação?');
     fixture.detectChanges();
 
     dialog = fixture.nativeElement.querySelector('dialog');

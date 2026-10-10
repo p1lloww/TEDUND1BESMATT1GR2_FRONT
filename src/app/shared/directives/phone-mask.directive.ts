@@ -1,10 +1,4 @@
-import {
-  Directive,
-  ElementRef,
-  forwardRef,
-  inject,
-  Renderer2,
-} from '@angular/core';
+import { Directive, ElementRef, forwardRef, inject, Renderer2 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export function phoneDigits(value: string | null | undefined): string {
@@ -56,11 +50,7 @@ export class PhoneMask implements ControlValueAccessor {
   private onTouched: () => void = () => {};
 
   writeValue(value: string | null): void {
-    this.renderer.setProperty(
-      this.element.nativeElement,
-      'value',
-      formatPhonePtBr(value),
-    );
+    this.renderer.setProperty(this.element.nativeElement, 'value', formatPhonePtBr(value));
   }
 
   registerOnChange(callback: (value: string) => void): void {
@@ -72,11 +62,7 @@ export class PhoneMask implements ControlValueAccessor {
   }
 
   setDisabledState(disabled: boolean): void {
-    this.renderer.setProperty(
-      this.element.nativeElement,
-      'disabled',
-      disabled,
-    );
+    this.renderer.setProperty(this.element.nativeElement, 'disabled', disabled);
   }
 
   protected handleInput(event: Event): void {

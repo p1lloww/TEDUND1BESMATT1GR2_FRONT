@@ -25,8 +25,7 @@ export class ConfirmationDialog {
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
 
-  private readonly dialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   open(): void {
     const dialog = this.dialog().nativeElement;

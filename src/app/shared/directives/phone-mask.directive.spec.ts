@@ -18,9 +18,7 @@ describe('PhoneMask', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const input = fixture.nativeElement.querySelector(
-      'input',
-    ) as HTMLInputElement;
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
 
     input.value = '71999999999';
     input.dispatchEvent(new Event('input'));
@@ -35,9 +33,7 @@ describe('PhoneMask', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const input = fixture.nativeElement.querySelector(
-      'input',
-    ) as HTMLInputElement;
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
 
     input.value = '7133334444';
     input.dispatchEvent(new Event('input'));

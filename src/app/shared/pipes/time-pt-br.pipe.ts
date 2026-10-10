@@ -5,9 +5,7 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'timePtBr',
 })
 export class TimePtBrPipe implements PipeTransform {
-  transform(
-    value: Date | string | number | null | undefined,
-  ): string {
+  transform(value: Date | string | number | null | undefined): string {
     if (value === null || value === undefined || value === '') {
       return '';
     }
