@@ -13,17 +13,13 @@
   </div>
 
   @if (errors().length > 0) {
-    <ul
-      class="form-field__errors"
-      [id]="inputId() + '-errors'"
-      role="alert"
-    >
+    <ul class="form-field__errors" [id]="errorsId()" role="alert">
       @for (error of errors(); track $index) {
         <li>{{ error }}</li>
       }
     </ul>
   } @else if (hint()) {
-    <p class="form-field__hint" [id]="inputId() + '-hint'">
+    <p class="form-field__hint" [id]="hintId()">
       {{ hint() }}
     </p>
   }

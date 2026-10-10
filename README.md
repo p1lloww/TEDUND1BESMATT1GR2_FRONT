@@ -116,11 +116,21 @@ O componente `FormField` fornece uma estrutura reutilizável para:
 - exibir mensagens de erro em português próximas ao campo;
 - receber erros de validação retornados pelo backend.
 
+O `id` do campo projetado deve ser igual ao `inputId` do componente. Assim o `FormField` liga o campo às mensagens (`aria-describedby`) e o marca como inválido (`aria-invalid`) quando há erro, para que o leitor de tela leia o erro ao entrar no campo:
+
+```html
+<app-form-field label="E-mail" inputId="email" [required]="true" [errors]="emailErrors()">
+  <input id="email" type="email" formControlName="email" />
+</app-form-field>
+```
+
 As regras de negócio e validações continuam sendo responsabilidade do backend, conforme a RNF022.
 
 ### Erros retornados pela API
 
 A função `getFieldErrors` permite selecionar as mensagens relacionadas a um campo específico no retorno da API.
+
+Alguns erros valem para a requisição inteira e chegam sem `field` (por exemplo, horário de fim anterior ao de início). A função `getGeneralErrors` devolve essas mensagens, que devem ser exibidas no topo do formulário.
 
 Exemplo de resposta:
 
@@ -157,11 +167,13 @@ O componente permite configurar:
 Para executar os testes:
 
 ```bash
-npm.cmd test -- --watch=false
+npm test -- --watch=false
 ```
 
 Para gerar a compilação de produção:
 
 ```bash
-npm.cmd run build
+npm run build
 ```
+
+No Windows, caso o PowerShell bloqueie os scripts do npm, utilize `npm.cmd` no lugar de `npm`.
