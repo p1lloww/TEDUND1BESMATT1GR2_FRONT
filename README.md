@@ -74,3 +74,106 @@ Nos dois ambientes a API é chamada em `/api`, na mesma origem do front, o que d
 ## Responsabilidades
 
 O frontend é responsável pela apresentação e coleta de informações. Regras de negócio e validações devem permanecer no backend, conforme o RNF022.
+
+## Componentes compartilhados e padrões da interface
+
+A aplicação possui recursos compartilhados para manter o comportamento e a apresentação consistentes entre as funcionalidades.
+
+### Responsividade
+
+O layout principal foi preparado para desktop, tablet e celular. Em telas menores, a navegação é reorganizada verticalmente para evitar estouro horizontal e facilitar o uso por toque.
+
+### Localização pt-BR
+
+A aplicação utiliza a localização `pt-BR` como padrão.
+
+Recursos disponíveis:
+
+- `DatePtBrPipe`: apresenta datas no formato `dd/MM/yyyy`.
+- `TimePtBrPipe`: apresenta horários no formato de 24 horas `HH:mm`.
+- `PhoneMask`: apresenta telefones com máscara brasileira.
+- O valor enviado pelo campo de telefone permanece contendo somente 10 ou 11 dígitos.
+
+Exemplo de telefone exibido:
+
+```text
+(71) 99999-9999
+```
+
+Valor mantido no formulário e enviado para a API:
+
+```text
+71999999999
+```
+
+### Campo de formulário
+
+O componente `FormField` fornece uma estrutura reutilizável para:
+
+- apresentar o nome do campo;
+- identificar campos obrigatórios;
+- apresentar textos de orientação;
+- exibir mensagens de erro em português próximas ao campo;
+- receber erros de validação retornados pelo backend.
+
+O `id` do campo projetado deve ser igual ao `inputId` do componente. Assim o `FormField` liga o campo às mensagens (`aria-describedby`) e o marca como inválido (`aria-invalid`) quando há erro, para que o leitor de tela leia o erro ao entrar no campo:
+
+```html
+<app-form-field label="E-mail" inputId="email" [required]="true" [errors]="emailErrors()">
+  <input id="email" type="email" formControlName="email" />
+</app-form-field>
+```
+
+As regras de negócio e validações continuam sendo responsabilidade do backend, conforme a RNF022.
+
+### Erros retornados pela API
+
+A função `getFieldErrors` permite selecionar as mensagens relacionadas a um campo específico no retorno da API.
+
+Alguns erros valem para a requisição inteira e chegam sem `field` (por exemplo, horário de fim anterior ao de início). A função `getGeneralErrors` devolve essas mensagens, que devem ser exibidas no topo do formulário.
+
+Exemplo de resposta:
+
+```json
+{
+  "status": 400,
+  "error": "Requisição inválida",
+  "message": "Há campos inválidos na requisição.",
+  "path": "/institutions",
+  "timestamp": "2026-10-05T17:30:00-03:00",
+  "fields": [
+    {
+      "field": "email",
+      "message": "E-mail inválido."
+    }
+  ]
+}
+```
+
+### Confirmação de ações
+
+O componente `ConfirmationDialog` fornece uma caixa de confirmação reutilizável para ações de impacto, como exclusão, cancelamento ou alteração importante.
+
+O componente permite configurar:
+
+- título;
+- mensagem;
+- texto dos botões;
+- aparência da ação de confirmação;
+- eventos de confirmação e cancelamento.
+
+### Verificação do projeto
+
+Para executar os testes:
+
+```bash
+npm test -- --watch=false
+```
+
+Para gerar a compilação de produção:
+
+```bash
+npm run build
+```
+
+No Windows, caso o PowerShell bloqueie os scripts do npm, utilize `npm.cmd` no lugar de `npm`.
