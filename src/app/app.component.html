@@ -1,19 +1,69 @@
-<header class="app-header">
-  <div class="app-header__content">
-    <a class="app-brand" routerLink="/academic" aria-label="SCEA — página inicial">
-      <h1>SCEA</h1>
-      <span>Sistema de Controle de Espaços Acadêmicos</span>
-    </a>
+@if (session()) {
+  <header class="app-header">
+    <div class="app-header__content">
+      <span class="app-header__brand">SCEA</span>
 
-    <nav class="app-navigation" aria-label="Módulos do sistema">
-      <a routerLink="/academic" routerLinkActive="active">Estrutura</a>
-      <a routerLink="/identity" routerLinkActive="active">Identidade</a>
-      <a routerLink="/spaces" routerLinkActive="active">Espaços</a>
-      <a routerLink="/requests" routerLinkActive="active">Solicitações</a>
-      <a routerLink="/audit" routerLinkActive="active">Auditoria</a>
-    </nav>
-  </div>
-</header>
+      <nav class="app-navigation" aria-label="Navegação principal">
+        @if (canAccess(['ADMIN'])) {
+          <a
+            routerLink="/academic"
+            routerLinkActive="app-navigation__link--active"
+            class="app-navigation__link"
+          >
+            Estrutura
+          </a>
+
+          <a
+            routerLink="/identity"
+            routerLinkActive="app-navigation__link--active"
+            class="app-navigation__link"
+          >
+            Identidade
+          </a>
+        }
+
+        @if (canAccess(['COLLABORATOR'])) {
+          <a
+            routerLink="/spaces"
+            routerLinkActive="app-navigation__link--active"
+            class="app-navigation__link"
+          >
+            Espaços
+          </a>
+        }
+
+        @if (canAccess(['USER', 'COLLABORATOR'])) {
+          <a
+            routerLink="/requests"
+            routerLinkActive="app-navigation__link--active"
+            class="app-navigation__link"
+          >
+            Solicitações
+          </a>
+        }
+
+        @if (canAccess(['ADMIN'])) {
+          <a
+            routerLink="/audit"
+            routerLinkActive="app-navigation__link--active"
+            class="app-navigation__link"
+          >
+            Auditoria
+          </a>
+        }
+      </nav>
+
+      <button
+        type="button"
+        class="app-header__logout"
+        [disabled]="isLoggingOut()"
+        (click)="logout()"
+      >
+        {{ isLoggingOut() ? 'Saindo...' : 'Sair' }}
+      </button>
+    </div>
+  </header>
+}
 
 <main class="app-content">
   <router-outlet />

@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.access-denied {
+  display: grid;
+  min-height: 100vh;
+  padding: 1.5rem;
+  place-items: center;
+  background: #f4f6f8;
+}
+
+.access-denied__card {
+  width: min(100%, 32rem);
+  padding: 2rem;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #d9e0e7;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.75rem 2rem rgb(15 23 42 / 8%);
+}
+
+.access-denied__code {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #b42318;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  color: #172b4d;
+}
+
+p {
+  color: #475467;
+  line-height: 1.5;
+}
+
+.access-denied__help {
+  margin-bottom: 1.5rem;
+}
+
+.access-denied__button {
+  display: inline-block;
+  padding: 0.75rem 1rem;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  background: #175cd3;
+  border-radius: 0.5rem;
+}
+
+.access-denied__button:hover {
+  background: #1849a9;
+}
+
+.access-denied__button:focus-visible {
+  outline: 0.2rem solid #84adff;
+  outline-offset: 0.2rem;
+}
+
+@media (max-width: 480px) {
+  .access-denied {
+    padding: 1rem;
+  }
+
+  .access-denied__card {
+    padding: 1.5rem 1rem;
+  }
+
+  .access-denied__button {
+    display: block;
+    width: 100%;
+  }
+}
