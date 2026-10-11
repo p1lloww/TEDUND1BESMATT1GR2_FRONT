@@ -1,20 +1,32 @@
-<header class="app-header">
-  <div class="app-header__content">
-    <a class="app-brand" routerLink="/academic" aria-label="SCEA — página inicial">
-      <h1>SCEA</h1>
-      <span>Sistema de Controle de Espaços Acadêmicos</span>
-    </a>
+@if (session()) {
+  <header class="app-header">
+    <div class="app-header__content">
+      <span class="app-header__brand">SCEA</span>
 
-    <nav class="app-navigation" aria-label="Módulos do sistema">
-      <a routerLink="/academic" routerLinkActive="active">Estrutura</a>
-      <a routerLink="/identity" routerLinkActive="active">Identidade</a>
-      <a routerLink="/spaces" routerLinkActive="active">Espaços</a>
-      <a routerLink="/requests" routerLinkActive="active">Solicitações</a>
-      <a routerLink="/audit" routerLinkActive="active">Auditoria</a>
-    </nav>
-  </div>
-</header>
+      <nav class="app-navigation" aria-label="Navegação principal">
+        @for (link of links(); track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="app-navigation__link--active"
+            class="app-navigation__link"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </nav>
 
-<main class="app-content">
+      <button
+        type="button"
+        class="app-header__logout"
+        [disabled]="isLoggingOut()"
+        (click)="logout()"
+      >
+        {{ isLoggingOut() ? 'Saindo...' : 'Sair' }}
+      </button>
+    </div>
+  </header>
+}
+
+<main class="app-content" [class.app-content--framed]="session()">
   <router-outlet />
 </main>

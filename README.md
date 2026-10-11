@@ -59,6 +59,25 @@ Cada feature possui suas próprias rotas e é carregada sob demanda com lazy loa
 
 Os recursos compartilhados com toda a aplicação ficam em `core`. O serviço HTTP-base está localizado em `src/app/core/services/api.service.ts`.
 
+## Autenticação e sessão
+
+O acesso ao sistema começa em `/login` (IDA-06). Os recursos ficam em `src/app/core/auth`:
+
+- `Auth` (`services/auth.service.ts`): chama `POST /api/auth/login` e `POST /api/auth/logout` e guarda a sessão (token, expiração e perfis) no `sessionStorage`, que some ao fechar a aba.
+- `authInterceptor`: envia o token em `Authorization: Bearer <token>` em toda chamada à API, exceto no login. Se o back-end responder `401`, limpa a sessão e leva ao login com o aviso de sessão expirada, guardando a rota em que o usuário estava.
+- `authGuard` e `roleGuard`: sem sessão, a rota leva ao login (com `returnUrl`); sem o perfil exigido, leva a `/access-denied`.
+- `MODULE_ROLES` (`models/module-roles.ts`): perfis que enxergam cada módulo. As rotas e o menu leem daqui.
+
+| Perfil         | Módulos no menu                   |
+| -------------- | --------------------------------- |
+| `ADMIN`        | Estrutura, Identidade e Auditoria |
+| `COLLABORATOR` | Espaços e Solicitações            |
+| `USER`         | Solicitações                      |
+
+Os perfis são acumuláveis (RF002): o usuário vê a soma dos módulos de todos os seus perfis.
+
+Guards e menu só organizam a tela. Quem autoriza cada operação é o back-end (RNF022): esconder um item do menu não substitui a verificação do perfil na API.
+
 ## Ambientes
 
 As URLs da API são configuradas nos arquivos:

@@ -1,48 +1,83 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from './core/auth/guards/auth.guard';
+import { roleGuard } from './core/auth/guards/role.guard';
+import { MODULE_ROLES } from './core/auth/models/module-roles';
+
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'academic',
+    redirectTo: 'login',
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/identity/pages/login/login.component').then(
+        (component) => component.Login,
+      ),
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./features/identity/pages/forgot-password/forgot-password.component').then(
+        (component) => component.ForgotPassword,
+      ),
+  },
+
+  {
+    path: 'access-denied',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/identity/pages/access-denied/access-denied.component').then(
+        (component) => component.AccessDenied,
+      ),
   },
   {
     path: 'academic',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: MODULE_ROLES.academic },
     loadChildren: () =>
       import('./features/academic/academic.routes').then(
-        (routes) => routes.ACADEMIC_ROUTES,
+        (featureRoutes) => featureRoutes.ACADEMIC_ROUTES,
       ),
   },
   {
     path: 'identity',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: MODULE_ROLES.identity },
     loadChildren: () =>
       import('./features/identity/identity.routes').then(
-        (routes) => routes.IDENTITY_ROUTES,
+        (featureRoutes) => featureRoutes.IDENTITY_ROUTES,
       ),
   },
   {
     path: 'spaces',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: MODULE_ROLES.spaces },
     loadChildren: () =>
       import('./features/spaces/spaces.routes').then(
-        (routes) => routes.SPACES_ROUTES,
+        (featureRoutes) => featureRoutes.SPACES_ROUTES,
       ),
   },
   {
     path: 'requests',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: MODULE_ROLES.requests },
     loadChildren: () =>
       import('./features/requests/requests.routes').then(
-        (routes) => routes.REQUESTS_ROUTES,
+        (featureRoutes) => featureRoutes.REQUESTS_ROUTES,
       ),
   },
   {
     path: 'audit',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: MODULE_ROLES.audit },
     loadChildren: () =>
-      import('./features/audit/audit.routes').then(
-        (routes) => routes.AUDIT_ROUTES,
-      ),
+      import('./features/audit/audit.routes').then((featureRoutes) => featureRoutes.AUDIT_ROUTES),
   },
   {
     path: '**',
-    redirectTo: 'academic',
+    redirectTo: 'login',
   },
 ];
