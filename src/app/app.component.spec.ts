@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { App } from './app.component';
+import { buildSession, storeSession } from './core/auth/testing/session';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -34,5 +35,31 @@ describe('App', () => {
 
     expect(compiled.querySelector('.app-header')).toBeNull();
     expect(compiled.querySelector('router-outlet')).not.toBeNull();
+  });
+
+  it('should show only the modules the accumulated roles can access', () => {
+    storeSession(buildSession(['COLLABORATOR', 'USER']));
+    const fixture = TestBed.createComponent(App);
+
+    fixture.detectChanges();
+
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.app-navigation__link'),
+    ).map((link) => link.textContent?.trim());
+
+    expect(links).toEqual(['Espaços', 'Solicitações']);
+  });
+
+  it('should show the administration modules to the admin', () => {
+    storeSession(buildSession(['ADMIN']));
+    const fixture = TestBed.createComponent(App);
+
+    fixture.detectChanges();
+
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.app-navigation__link'),
+    ).map((link) => link.textContent?.trim());
+
+    expect(links).toEqual(['Estrutura', 'Identidade', 'Auditoria']);
   });
 });

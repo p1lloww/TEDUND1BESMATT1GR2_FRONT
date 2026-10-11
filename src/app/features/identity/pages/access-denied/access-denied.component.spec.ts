@@ -32,8 +32,6 @@ describe('AccessDenied', () => {
   it('should display the access denied message', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('h1')?.textContent).toContain(
-      'Acesso não permitido',
-    );
+    expect(compiled.querySelector('h1')?.textContent).toContain('Acesso não permitido');
   });
 });
