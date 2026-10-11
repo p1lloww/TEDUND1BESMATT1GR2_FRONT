@@ -1,10 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
@@ -18,7 +14,8 @@ import { FormField } from '../../../../shared/components/form-field/form-field.c
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
-export class Login implements OnInit {  private readonly auth = inject(Auth);
+export class Login implements OnInit {
+  private readonly auth = inject(Auth);
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -26,17 +23,16 @@ export class Login implements OnInit {  private readonly auth = inject(Auth);
   readonly isSubmitting = signal(false);
   readonly generalError = signal('');
 
-  readonly sessionExpired =
-    this.route.snapshot.queryParamMap.get('sessionExpired') === 'true';
+  readonly sessionExpired = this.route.snapshot.queryParamMap.get('sessionExpired') === 'true';
 
   readonly form = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.maxLength(72)]],
   });
 
-     ngOnInit(): void {
+  ngOnInit(): void {
     if (this.auth.isAuthenticated()) {
-      void this.router.navigateByUrl(this.defaultAuthenticatedRoute());
+      void this.router.navigateByUrl(this.auth.homeRoute());
     }
   }
 
@@ -106,21 +102,7 @@ export class Login implements OnInit {  private readonly auth = inject(Auth);
       return returnUrl;
     }
 
-    return this.defaultAuthenticatedRoute();
-    }
-
-    
-    
-    private defaultAuthenticatedRoute(): string {
-    if (this.auth.hasAnyRole(['ADMIN'])) {
-      return '/academic';
-    }
-
-    if (this.auth.hasAnyRole(['COLLABORATOR'])) {
-      return '/spaces';
-    }
-
-    return '/requests';
+    return this.auth.homeRoute();
   }
 
   private loginErrorMessage(error: HttpErrorResponse): string {

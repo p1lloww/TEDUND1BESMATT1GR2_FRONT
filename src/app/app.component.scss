@@ -80,6 +80,13 @@
   min-width: 0;
 }
 
+/* Com sessão, o conteúdo dos módulos fica centralizado e com respiro; login ocupa a tela toda. */
+.app-content--framed {
+  margin: 0 auto;
+  max-width: 75rem;
+  padding: 2rem 1.5rem;
+}
+
 @media (max-width: 768px) {
   .app-header__content {
     flex-direction: column;
@@ -106,5 +113,9 @@
 
   .app-header__logout {
     width: 100%;
+  }
+
+  .app-content--framed {
+    padding: 1.5rem 1rem;
   }
 }

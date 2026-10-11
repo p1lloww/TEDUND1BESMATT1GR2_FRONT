@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/guards/auth.guard';
 import { roleGuard } from './core/auth/guards/role.guard';
+import { MODULE_ROLES } from './core/auth/models/module-roles';
 
 export const routes: Routes = [
   {
@@ -19,25 +20,23 @@ export const routes: Routes = [
   {
     path: 'forgot-password',
     loadComponent: () =>
-      import(
-        './features/identity/pages/forgot-password/forgot-password.component'
-      ).then((component) => component.ForgotPassword),
+      import('./features/identity/pages/forgot-password/forgot-password.component').then(
+        (component) => component.ForgotPassword,
+      ),
   },
 
   {
     path: 'access-denied',
     canActivate: [authGuard],
     loadComponent: () =>
-      import(
-        './features/identity/pages/access-denied/access-denied.component'
-      ).then((component) => component.AccessDenied),
+      import('./features/identity/pages/access-denied/access-denied.component').then(
+        (component) => component.AccessDenied,
+      ),
   },
   {
     path: 'academic',
     canActivate: [authGuard, roleGuard],
-    data: {
-      roles: ['ADMIN'],
-    },
+    data: { roles: MODULE_ROLES.academic },
     loadChildren: () =>
       import('./features/academic/academic.routes').then(
         (featureRoutes) => featureRoutes.ACADEMIC_ROUTES,
@@ -46,9 +45,7 @@ export const routes: Routes = [
   {
     path: 'identity',
     canActivate: [authGuard, roleGuard],
-    data: {
-      roles: ['ADMIN'],
-    },
+    data: { roles: MODULE_ROLES.identity },
     loadChildren: () =>
       import('./features/identity/identity.routes').then(
         (featureRoutes) => featureRoutes.IDENTITY_ROUTES,
@@ -57,9 +54,7 @@ export const routes: Routes = [
   {
     path: 'spaces',
     canActivate: [authGuard, roleGuard],
-    data: {
-      roles: ['COLLABORATOR'],
-    },
+    data: { roles: MODULE_ROLES.spaces },
     loadChildren: () =>
       import('./features/spaces/spaces.routes').then(
         (featureRoutes) => featureRoutes.SPACES_ROUTES,
@@ -68,9 +63,7 @@ export const routes: Routes = [
   {
     path: 'requests',
     canActivate: [authGuard, roleGuard],
-    data: {
-      roles: ['USER', 'COLLABORATOR'],
-    },
+    data: { roles: MODULE_ROLES.requests },
     loadChildren: () =>
       import('./features/requests/requests.routes').then(
         (featureRoutes) => featureRoutes.REQUESTS_ROUTES,
@@ -79,13 +72,9 @@ export const routes: Routes = [
   {
     path: 'audit',
     canActivate: [authGuard, roleGuard],
-    data: {
-      roles: ['ADMIN'],
-    },
+    data: { roles: MODULE_ROLES.audit },
     loadChildren: () =>
-      import('./features/audit/audit.routes').then(
-        (featureRoutes) => featureRoutes.AUDIT_ROUTES,
-      ),
+      import('./features/audit/audit.routes').then((featureRoutes) => featureRoutes.AUDIT_ROUTES),
   },
   {
     path: '**',

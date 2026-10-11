@@ -12,17 +12,5 @@ import { Auth } from '../../../../core/auth/services/auth.service';
 export class AccessDenied {
   private readonly auth = inject(Auth);
 
-  readonly homeRoute = this.defaultAuthenticatedRoute();
-
-  private defaultAuthenticatedRoute(): string {
-    if (this.auth.hasAnyRole(['ADMIN'])) {
-      return '/academic';
-    }
-
-    if (this.auth.hasAnyRole(['COLLABORATOR'])) {
-      return '/spaces';
-    }
-
-    return '/requests';
-  }
+  readonly homeRoute = this.auth.homeRoute();
 }

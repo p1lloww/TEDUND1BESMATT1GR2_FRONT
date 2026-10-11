@@ -2,12 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { finalize, Observable, tap } from 'rxjs';
 
 import { Api } from '../../services/api.service';
-import {
-  AuthRole,
-  AuthSession,
-  LoginRequest,
-  LoginResponse,
-} from '../models/auth';
+import { AuthRole, AuthSession, LoginRequest, LoginResponse } from '../models/auth';
 
 @Injectable({
   providedIn: 'root',
@@ -16,9 +11,7 @@ export class Auth {
   private readonly api = inject(Api);
   private readonly storageKey = 'scea.auth.session';
 
-  private readonly currentSession = signal<AuthSession | null>(
-    this.readStoredSession(),
-  );
+  private readonly currentSession = signal<AuthSession | null>(this.readStoredSession());
 
   readonly session = this.currentSession.asReadonly();
   readonly roles = computed(() => this.currentSession()?.roles ?? []);
@@ -30,9 +23,7 @@ export class Auth {
   }
 
   logout(): Observable<void> {
-    return this.api
-      .post<void>('/auth/logout', {})
-      .pipe(finalize(() => this.clearSession()));
+    return this.api.post<void>('/auth/logout', {}).pipe(finalize(() => this.clearSession()));
   }
 
   accessToken(): string | null {
@@ -56,6 +47,19 @@ export class Auth {
     }
 
     return allowedRoles.some((role) => this.roles().includes(role));
+  }
+
+  /** Primeira tela depois do login, conforme os perfis acumulados. */
+  homeRoute(): string {
+    if (this.hasAnyRole(['ADMIN'])) {
+      return '/academic';
+    }
+
+    if (this.hasAnyRole(['COLLABORATOR'])) {
+      return '/spaces';
+    }
+
+    return '/requests';
   }
 
   clearSession(): void {

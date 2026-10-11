@@ -4,10 +4,8 @@
 
 .access-denied {
   display: grid;
-  min-height: 100vh;
-  padding: 1.5rem;
+  padding: 1.5rem 0;
   place-items: center;
-  background: #f4f6f8;
 }
 
 .access-denied__card {
@@ -62,10 +60,6 @@ p {
 }
 
 @media (max-width: 480px) {
-  .access-denied {
-    padding: 1rem;
-  }
-
   .access-denied__card {
     padding: 1.5rem 1rem;
   }

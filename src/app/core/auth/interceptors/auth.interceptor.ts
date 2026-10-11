@@ -1,7 +1,4 @@
-import {
-  HttpErrorResponse,
-  HttpInterceptorFn,
-} from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
@@ -29,10 +26,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       if (error.status === 401 && !isLoginRequest) {
         auth.clearSession();
 
+        const currentUrl = router.url;
+
         void router.navigate(['/login'], {
-          queryParams: {
-            sessionExpired: true,
-          },
+          queryParams: currentUrl.startsWith('/login')
+            ? { sessionExpired: true }
+            : { sessionExpired: true, returnUrl: currentUrl },
         });
       }
 
