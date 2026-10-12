@@ -1,0 +1,229 @@
+@if (loadError()) {
+  <app-page-header title="IES" />
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+  <p><a routerLink="/academic/instituicoes">Voltar para a lista de IES</a></p>
+} @else {
+  @if (institution(); as institution) {
+    <app-page-header [title]="institution.acronym" [description]="institution.name">
+      <a matButton routerLink="/academic/instituicoes">Voltar para a lista</a>
+      <a matButton="outlined" routerLink="editar">Editar dados</a>
+
+      @if (institution.status === 'ACTIVE') {
+        <button
+          type="button"
+          matButton="filled"
+          class="button-danger"
+          (click)="deactivate(institution)"
+        >
+          Inativar IES
+        </button>
+      }
+    </app-page-header>
+
+    @if (actionError()) {
+      <app-alert tone="error">{{ actionError() }}</app-alert>
+    } @else if (notice()) {
+      <app-alert tone="success">{{ notice() }}</app-alert>
+    }
+
+    <section class="page-section" aria-labelledby="institution-data">
+      <h2 id="institution-data">Dados</h2>
+
+      <dl class="card data-list">
+        <div>
+          <dt>Situação</dt>
+          <dd>
+            <app-status-badge [status]="institution.status">
+              {{ statusLabel(institution.status) }}
+            </app-status-badge>
+          </dd>
+        </div>
+        <div>
+          <dt>E-mail central</dt>
+          <dd>{{ institution.centralEmail }}</dd>
+        </div>
+        <div>
+          <dt>Telefone central</dt>
+          <dd>{{ institution.centralPhone | phonePtBr }}</dd>
+        </div>
+        <div>
+          <dt>Data de cadastramento</dt>
+          <dd>{{ institution.registeredAt | datePtBr }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="page-section" aria-labelledby="institution-rector">
+      <div class="page-section__header">
+        <h2 id="institution-rector">Reitor</h2>
+
+        <button type="button" matButton="outlined" (click)="appointRector(institution)">
+          {{ institution.currentRector ? 'Registrar novo reitor' : 'Registrar reitor' }}
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="institution.rectorHistory">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <td mat-cell *matCellDef="let rector">{{ rector.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="startedAt">
+            <th mat-header-cell *matHeaderCellDef>Desde</th>
+            <td mat-cell *matCellDef="let rector">{{ rector.startedAt | datePtBr }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="endedAt">
+            <th mat-header-cell *matHeaderCellDef>Até</th>
+            <td mat-cell *matCellDef="let rector">
+              @if (rector.endedAt) {
+                {{ rector.endedAt | datePtBr }}
+              } @else {
+                <app-status-badge tone="success">Atual</app-status-badge>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="rectorColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: rectorColumns"></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell table-empty" [attr.colspan]="rectorColumns.length">
+              Nenhum reitor registrado.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="page-section" aria-labelledby="institution-pro-rectorates">
+      <h2 id="institution-pro-rectorates">Pró-reitorias</h2>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="institution.proRectorates">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Pró-reitoria</th>
+            <td mat-cell *matCellDef="let proRectorate">{{ proRectorate.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="proRector">
+            <th mat-header-cell *matHeaderCellDef>Pró-reitor</th>
+            <td mat-cell *matCellDef="let proRectorate">
+              @if (proRectorate.currentProRector; as proRector) {
+                {{ proRector.name }}
+                <span class="cell-secondary">desde {{ proRector.startedAt | datePtBr }}</span>
+              } @else {
+                <span class="muted">Sem nomeação</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Situação</th>
+            <td mat-cell *matCellDef="let proRectorate">
+              <app-status-badge [status]="proRectorate.status">
+                {{ statusLabel(proRectorate.status) }}
+              </app-status-badge>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Ações</span></th>
+            <td mat-cell class="cell-actions" *matCellDef="let proRectorate">
+              <button
+                type="button"
+                matButton
+                class="button-small"
+                (click)="renameProRectorate(proRectorate)"
+              >
+                Renomear
+              </button>
+              <button
+                type="button"
+                matButton
+                class="button-small"
+                (click)="appointProRector(proRectorate)"
+              >
+                Nomear pró-reitor
+              </button>
+
+              @if (proRectorate.status === 'ACTIVE') {
+                <button
+                  type="button"
+                  matButton
+                  class="button-small"
+                  (click)="deactivateProRectorate(proRectorate)"
+                >
+                  Inativar
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="proRectorateColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: proRectorateColumns"></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell table-empty" [attr.colspan]="proRectorateColumns.length">
+              Nenhuma pró-reitoria cadastrada.
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <form
+        class="card form-grid entity-form"
+        aria-labelledby="new-pro-rectorate"
+        #proRectorateFormDirective="ngForm"
+        [formGroup]="proRectorateForm"
+        (ngSubmit)="addProRectorate(proRectorateFormDirective)"
+        novalidate
+      >
+        <h2 id="new-pro-rectorate" class="form-grid__wide">Cadastrar pró-reitoria</h2>
+
+        @if (proRectorateError()) {
+          <app-alert class="form-grid__wide" tone="error">{{ proRectorateError() }}</app-alert>
+        }
+
+        <mat-form-field>
+          <mat-label>Nome da pró-reitoria</mat-label>
+          <input
+            matInput
+            formControlName="name"
+            maxlength="150"
+            placeholder="Pró-Reitoria de Graduação"
+            [appFieldErrors]="proRectorateErrors('name')"
+          />
+
+          @for (error of proRectorateErrors('name'); track error) {
+            <mat-error>{{ error }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Pró-reitor</mat-label>
+          <input
+            matInput
+            formControlName="proRectorName"
+            maxlength="150"
+            [appFieldErrors]="proRectorateErrors('proRectorName')"
+          />
+
+          @for (error of proRectorateErrors('proRectorName'); track error) {
+            <mat-error>{{ error }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="form-grid__actions">
+          <button type="submit" matButton="filled" [disabled]="isAddingProRectorate()">
+            {{ isAddingProRectorate() ? 'Salvando...' : 'Cadastrar pró-reitoria' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  } @else {
+    <app-page-header title="IES" />
+    <p class="muted" role="status">Carregando...</p>
+  }
+}

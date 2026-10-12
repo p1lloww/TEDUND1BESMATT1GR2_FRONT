@@ -1,1 +1,23 @@
-<p>academic-home works!</p>
+<nav
+  mat-tab-nav-bar
+  mat-stretch-tabs="false"
+  class="academic-tabs"
+  aria-label="Cadastros da estrutura acadêmica"
+  [tabPanel]="panel"
+>
+  @for (tab of tabs; track tab.path) {
+    <a
+      mat-tab-link
+      routerLinkActive
+      #link="routerLinkActive"
+      [routerLink]="tab.path"
+      [active]="link.isActive"
+    >
+      {{ tab.label }}
+    </a>
+  }
+</nav>
+
+<mat-tab-nav-panel #panel>
+  <router-outlet />
+</mat-tab-nav-panel>

@@ -1,0 +1,143 @@
+@if (loadError()) {
+  <app-page-header title="Centro acadêmico" />
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+  <p><a routerLink="/academic/centros">Voltar para a lista de centros acadêmicos</a></p>
+} @else {
+  @if (center(); as center) {
+    <app-page-header [title]="center.name" [description]="center.institutionAcronym">
+      <a matButton routerLink="/academic/centros">Voltar para a lista</a>
+      <a matButton="outlined" routerLink="editar">Editar dados</a>
+
+      @if (center.status === 'ACTIVE') {
+        <button type="button" matButton="filled" class="button-danger" (click)="deactivate(center)">
+          Inativar CA
+        </button>
+      }
+    </app-page-header>
+
+    @if (actionError()) {
+      <app-alert tone="error">{{ actionError() }}</app-alert>
+    } @else if (notice()) {
+      <app-alert tone="success">{{ notice() }}</app-alert>
+    }
+
+    <section class="page-section" aria-labelledby="center-data">
+      <h2 id="center-data">Dados</h2>
+
+      <dl class="card data-list">
+        <div>
+          <dt>Situação</dt>
+          <dd>
+            <app-status-badge [status]="center.status">
+              {{ statusLabel(center.status) }}
+            </app-status-badge>
+          </dd>
+        </div>
+        <div>
+          <dt>IES</dt>
+          <dd>
+            <a [routerLink]="['/academic/instituicoes', center.institutionId]">
+              {{ center.institutionAcronym }}
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>E-mail central</dt>
+          <dd>{{ center.centralEmail }}</dd>
+        </div>
+        <div>
+          <dt>Telefone central</dt>
+          <dd>{{ center.centralPhone | phonePtBr }}</dd>
+        </div>
+        <div>
+          <dt>Data de cadastramento</dt>
+          <dd>{{ center.registeredAt | datePtBr }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="page-section" aria-labelledby="center-coordinator">
+      <h2 id="center-coordinator">Coordenador</h2>
+
+      <form class="card coordinator-form" (submit)="$event.preventDefault(); assignCoordinator()">
+        <mat-form-field>
+          <mat-label>Docente</mat-label>
+          <input
+            matInput
+            placeholder="Digite o nome do docente"
+            [formControl]="professorSearch"
+            [matAutocomplete]="professors"
+            [appFieldErrors]="coordinatorErrors()"
+            (input)="searchEdited()"
+          />
+          <mat-hint>
+            {{
+              center.currentCoordinator
+                ? 'A busca traz os docentes ativos deste CA. O coordenador atual passa para o histórico.'
+                : 'A busca traz os docentes ativos deste CA.'
+            }}
+          </mat-hint>
+
+          @for (error of coordinatorErrors(); track error) {
+            <mat-error>{{ error }}</mat-error>
+          }
+
+          <mat-autocomplete
+            #professors="matAutocomplete"
+            (optionSelected)="selectProfessor($event)"
+          >
+            @for (professor of professorOptions(); track professor.id) {
+              <mat-option [value]="professor">
+                {{ professor.fullName }}
+                <span class="cell-secondary">
+                  Matrícula {{ professor.registrationNumber }} · {{ professor.centerName }}
+                </span>
+              </mat-option>
+            }
+          </mat-autocomplete>
+        </mat-form-field>
+
+        <button type="submit" matButton="filled" [disabled]="isAssigning()">
+          {{ isAssigning() ? 'Salvando...' : 'Definir coordenador' }}
+        </button>
+      </form>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="center.coordinatorHistory">
+          <ng-container matColumnDef="professor">
+            <th mat-header-cell *matHeaderCellDef>Docente</th>
+            <td mat-cell *matCellDef="let coordinator">{{ coordinator.professorName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="startedAt">
+            <th mat-header-cell *matHeaderCellDef>Desde</th>
+            <td mat-cell *matCellDef="let coordinator">{{ coordinator.startedAt | datePtBr }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="endedAt">
+            <th mat-header-cell *matHeaderCellDef>Até</th>
+            <td mat-cell *matCellDef="let coordinator">
+              @if (coordinator.endedAt) {
+                {{ coordinator.endedAt | datePtBr }}
+              } @else {
+                <app-status-badge tone="success">Atual</app-status-badge>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="coordinatorColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: coordinatorColumns"></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell table-empty" [attr.colspan]="coordinatorColumns.length">
+              Nenhum coordenador definido.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  } @else {
+    <app-page-header title="Centro acadêmico" />
+    <p class="muted" role="status">Carregando...</p>
+  }
+}

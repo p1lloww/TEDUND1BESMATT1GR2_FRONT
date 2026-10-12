@@ -1,0 +1,118 @@
+<app-page-header title="Centros acadêmicos" description="Os CAs de cada IES, com o coordenador.">
+  <a matButton="filled" routerLink="novo">Cadastrar CA</a>
+</app-page-header>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()">
+  <mat-form-field>
+    <mat-label>Nome</mat-label>
+    <input matInput formControlName="name" maxlength="150" />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>IES</mat-label>
+    <mat-select formControlName="institutionId">
+      <mat-option value="">Todas</mat-option>
+      @for (institution of institutionOptions(); track institution.id) {
+        <mat-option [value]="institution.id">{{ institution.acronym }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Situação</mat-label>
+    <mat-select formControlName="status">
+      <mat-option value="">Todas</mat-option>
+      @for (option of statusOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <div class="filters__actions">
+    <button type="submit" matButton="outlined">Filtrar</button>
+    <button type="button" matButton (click)="clear()">Limpar filtros</button>
+  </div>
+</form>
+
+@if (list.error()) {
+  <app-alert tone="error">{{ list.error() }}</app-alert>
+}
+
+<div class="table-scroll">
+  @if (list.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando os centros acadêmicos" />
+  }
+
+  <table mat-table [dataSource]="list.page().content">
+    <ng-container matColumnDef="center">
+      <th mat-header-cell *matHeaderCellDef>Centro acadêmico</th>
+      <td mat-cell *matCellDef="let center">
+        {{ center.name }}
+        <span class="cell-secondary">{{ center.institutionAcronym }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="coordinator">
+      <th mat-header-cell *matHeaderCellDef>Coordenador</th>
+      <td mat-cell *matCellDef="let center">
+        @if (center.currentCoordinator; as coordinator) {
+          {{ coordinator.professorName }}
+        } @else {
+          <span class="muted">Não definido</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="contact">
+      <th mat-header-cell *matHeaderCellDef>Contato</th>
+      <td mat-cell *matCellDef="let center">
+        {{ center.centralEmail }}
+        <span class="cell-secondary">{{ center.centralPhone | phonePtBr }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Situação</th>
+      <td mat-cell *matCellDef="let center">
+        <app-status-badge [status]="center.status">
+          {{ statusLabel(center.status) }}
+        </app-status-badge>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Ações</span></th>
+      <td mat-cell class="cell-actions" *matCellDef="let center">
+        <a
+          matButton="outlined"
+          class="button-small"
+          [routerLink]="center.id"
+          [attr.aria-label]="'Abrir ' + center.name"
+        >
+          Abrir
+        </a>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell table-empty" [attr.colspan]="columns.length">
+        @if (list.isLoading()) {
+          Carregando...
+        } @else {
+          Nenhum centro acadêmico encontrado. Ajuste os filtros ou cadastre um CA.
+        }
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [length]="list.page().totalElements"
+    [pageIndex]="list.page().page"
+    [pageSize]="list.page().size"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="list.goTo($event)"
+  />
+</div>

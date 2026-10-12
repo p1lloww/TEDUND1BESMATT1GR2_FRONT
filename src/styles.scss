@@ -193,3 +193,78 @@ a {
   width: 100%;
   min-width: 44rem;
 }
+
+// Filtros de uma listagem: campos em linha, acima da tabela.
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-bottom: var(--space-4);
+  gap: var(--space-3) var(--space-4);
+}
+
+.filters mat-form-field {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+
+.filters__actions {
+  display: flex;
+  align-items: center;
+  height: var(--field-height);
+  gap: var(--space-2);
+}
+
+// Linha única da tabela quando a busca não trouxe nada.
+.mat-mdc-table .table-empty {
+  padding: var(--space-6) var(--space-4);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+// Bloco de uma página de detalhe: título, ação do bloco e conteúdo.
+.page-section {
+  display: grid;
+  margin-top: var(--space-6);
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+// Dados de um cadastro em pares rótulo e valor.
+.data-list {
+  display: grid;
+  margin: 0;
+  gap: var(--space-4) var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+
+.data-list dt {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.data-list dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+// Formulário de cadastro ou edição dentro de um cartão.
+.entity-form {
+  max-width: 48rem;
+}

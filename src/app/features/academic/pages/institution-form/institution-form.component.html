@@ -1,0 +1,99 @@
+<app-page-header
+  [title]="isEditing ? 'Editar IES' : 'Cadastrar IES'"
+  [description]="
+    isEditing
+      ? 'Reitor e pró-reitorias são alterados na página da IES.'
+      : 'A data de cadastramento e a situação são registradas pelo sistema.'
+  "
+/>
+
+@if (loadError()) {
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+} @else if (isLoading()) {
+  <p class="muted" role="status">Carregando...</p>
+} @else {
+  <form class="card form-grid entity-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (generalError()) {
+      <app-alert class="form-grid__wide" tone="error">{{ generalError() }}</app-alert>
+    }
+
+    <mat-form-field>
+      <mat-label>Sigla</mat-label>
+      <input
+        matInput
+        formControlName="acronym"
+        maxlength="20"
+        [appFieldErrors]="errors('acronym')"
+      />
+
+      @for (error of errors('acronym'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="name" maxlength="150" [appFieldErrors]="errors('name')" />
+
+      @for (error of errors('name'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>E-mail central</mat-label>
+      <input
+        matInput
+        type="email"
+        formControlName="centralEmail"
+        maxlength="254"
+        placeholder="contato@instituicao.edu.br"
+        [appFieldErrors]="errors('centralEmail')"
+      />
+
+      @for (error of errors('centralEmail'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Telefone central</mat-label>
+      <input
+        matInput
+        appPhoneMask
+        formControlName="centralPhone"
+        placeholder="(71) 3203-8800"
+        [appFieldErrors]="errors('centralPhone')"
+      />
+
+      @for (error of errors('centralPhone'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (!isEditing) {
+      <mat-form-field class="form-grid__wide">
+        <mat-label>Reitor</mat-label>
+        <input
+          matInput
+          formControlName="rectorName"
+          maxlength="150"
+          [appFieldErrors]="errors('rectorName')"
+        />
+        <mat-hint>Opcional. Pode ser registrado depois, na página da IES.</mat-hint>
+
+        @for (error of errors('rectorName'); track error) {
+          <mat-error>{{ error }}</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <div class="form-grid__actions">
+      <a matButton="outlined" [routerLink]="backLink">Cancelar</a>
+
+      <button type="submit" matButton="filled" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Cadastrar IES' }}
+      </button>
+    </div>
+  </form>
+}

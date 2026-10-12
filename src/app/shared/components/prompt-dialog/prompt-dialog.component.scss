@@ -1,0 +1,13 @@
+.prompt-dialog__content {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.prompt-dialog__message {
+  margin: 0;
+}
+
+mat-form-field {
+  // O rótulo flutuante fica na borda do campo: sem esta folga, o diálogo o corta.
+  margin-top: var(--space-2);
+}
