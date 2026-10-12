@@ -1,0 +1,196 @@
+// Angular Material vestido com os tokens do SCEA.
+// As cores de sistema do Material apontam para as variáveis de _tokens.scss, então o tema
+// escuro acompanha sozinho: aqui não existe valor de cor.
+
+@use '@angular/material' as mat;
+
+$button-variants: (filled, outlined, text, tonal, protected);
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: var(--font-sans),
+        brand-family: var(--font-display),
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    ),
+    $overrides: (
+      primary: var(--primary),
+      on-primary: var(--on-primary),
+      primary-container: var(--primary-soft),
+      on-primary-container: var(--primary-hover),
+      secondary: var(--primary-hover),
+      on-secondary: var(--on-primary),
+      secondary-container: var(--primary-soft),
+      on-secondary-container: var(--ink),
+      tertiary: var(--primary),
+      on-tertiary: var(--on-primary),
+      tertiary-container: var(--primary-soft),
+      on-tertiary-container: var(--primary-hover),
+      error: var(--danger),
+      on-error: var(--on-danger),
+      error-container: var(--danger-soft),
+      on-error-container: var(--danger),
+      background: var(--surface-page),
+      on-background: var(--ink),
+      surface: var(--surface),
+      surface-bright: var(--surface),
+      surface-dim: var(--surface-sunken),
+      surface-container-lowest: var(--surface),
+      surface-container-low: var(--surface),
+      // Painéis que flutuam sobre a página: calendário, lista de seleção, menu e diálogo.
+      surface-container: var(--surface-raised),
+      surface-container-high: var(--surface-raised),
+      surface-container-highest: var(--surface-sunken),
+      surface-variant: var(--surface-sunken),
+      surface-tint: var(--primary),
+      on-surface: var(--ink),
+      on-surface-variant: var(--ink-muted),
+      outline: var(--border-strong),
+      outline-variant: var(--border),
+      inverse-surface: var(--ink),
+      inverse-on-surface: var(--surface),
+      inverse-primary: var(--brand-soft),
+      corner-extra-small: var(--radius-sm),
+      corner-small: var(--radius-md),
+      corner-medium: var(--radius-lg),
+      corner-large: var(--radius-lg),
+      corner-extra-large: var(--radius-lg)
+    )
+  );
+
+  // Foco de teclado sempre visível: anel sólido em --focus (regra "Estados e foco" da identidade).
+  @include mat.strong-focus-indicators(
+    (
+      border-color: var(--focus),
+      border-width: 0.125rem,
+    )
+  );
+
+  @each $variant in $button-variants {
+    @include mat.button-overrides(
+      (
+        #{$variant}-container-shape: var(--radius-md),
+        #{$variant}-container-height: var(--control-height),
+        #{$variant}-label-text-size: 1rem,
+        #{$variant}-horizontal-padding: var(--space-4)
+      )
+    );
+  }
+
+  @include mat.form-field-overrides(
+    (
+      container-height: var(--field-height),
+      container-vertical-padding: 0.75rem,
+      outlined-container-shape: var(--radius-md),
+      outlined-label-text-color: var(--ink-muted),
+      outlined-hover-label-text-color: var(--ink),
+      outlined-input-text-placeholder-color: var(--ink-muted),
+    )
+  );
+
+  @include mat.table-overrides(
+    (
+      background-color: var(--surface),
+      header-container-height: 2.75rem,
+      header-headline-color: var(--ink-muted),
+      header-headline-size: 0.75rem,
+      header-headline-weight: 600,
+      header-headline-tracking: 0.08em,
+      row-item-container-height: 3.25rem,
+      row-item-label-text-size: 1rem,
+      row-item-outline-color: var(--border),
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: var(--surface),
+      container-text-color: var(--ink-muted),
+    )
+  );
+
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: var(--brand),
+      container-text-color: var(--on-brand),
+      standard-height: 4rem,
+      mobile-height: 4rem,
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--radius-lg),
+      container-max-width: 28rem,
+      subhead-font: var(--font-display),
+      subhead-size: 1.25rem,
+      subhead-line-height: 1.75rem,
+      subhead-weight: 700,
+      supporting-text-color: var(--ink-muted),
+      supporting-text-size: 1rem,
+      supporting-text-line-height: 1.5rem,
+    )
+  );
+}
+
+// Véu do diálogo no tom da identidade, nos dois temas.
+.cdk-overlay-dark-backdrop {
+  background: var(--overlay);
+}
+
+// O que flutua ganha contorno, para não se confundir com o cartão ou o formulário de baixo.
+.mat-datepicker-content,
+.mat-timepicker-panel,
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
+.mat-mdc-menu-panel,
+.mat-mdc-dialog-surface {
+  border: 0.0625rem solid var(--border-raised);
+}
+
+// Cabeçalho de coluna em maiúsculas sobre fundo rebaixado.
+.mat-mdc-table .mat-mdc-header-row .mat-mdc-header-cell {
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--surface-sunken);
+}
+
+.mat-mdc-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.mat-mdc-row:hover {
+  background: var(--surface-sunken);
+}
+
+// Botão destrutivo: <button matButton="filled" class="button-danger">.
+.button-danger {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--danger),
+      filled-label-text-color: var(--on-danger),
+    )
+  );
+}
+
+// Botão pequeno para linha de tabela: <button matButton="outlined" class="button-small">.
+.button-small {
+  @each $variant in $button-variants {
+    @include mat.button-overrides(
+      (
+        #{$variant}-container-height: var(--control-height-sm),
+        #{$variant}-label-text-size: 0.875rem,
+        #{$variant}-horizontal-padding: var(--space-3)
+      )
+    );
+  }
+}

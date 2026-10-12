@@ -5,7 +5,17 @@
     <title>SCEA</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <!-- Aplica o tema escolhido antes da primeira pintura, para a tela não piscar no tema errado. -->
+    <script>
+      try {
+        var theme = localStorage.getItem('scea.theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

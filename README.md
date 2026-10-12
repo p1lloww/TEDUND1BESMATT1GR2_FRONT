@@ -54,6 +54,34 @@ O resultado fica em `dist/scea-front/browser`. No modo entrega, quem faz esse bu
 npm test -- --watch=false
 ```
 
+## Identidade visual e componentes
+
+A interface usa o **Angular Material** vestido com a identidade do SCEA. Tudo o que uma tela precisa já está pronto; a referência viva é o **guia de estilo**, que só existe em desenvolvimento:
+
+```
+npm start  →  http://localhost:4200/guia-de-estilo
+```
+
+Ele mostra botões, avisos, selos, formulário, tabela com paginação e diálogo de confirmação montados com os componentes reais, nos temas claro e escuro. Ao criar uma tela, copie de `src/app/features/style-guide/`.
+
+Regras:
+
+- **Cor, espaço, raio e sombra só por token** (`var(--primary)`, `var(--space-4)`...), definidos em `src/styles/_tokens.scss`. Nenhum hexadecimal nos `.scss` das telas: é isso que faz o tema escuro funcionar sozinho.
+- **Componentes do Material** para botão (`matButton="filled"`, `"outlined"` ou sem valor), campo (`mat-form-field` com `matInput`, `mat-select`, `matDatepicker`), tabela (`mat-table` dentro de `.table-scroll`, com `mat-paginator`) e diálogo. O tema fica em `src/styles/_material.scss`.
+- **Componentes próprios** para o que o Material não tem:
+
+| Para                              | Use                                                                                           |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| Título da página e ação principal | `<app-page-header title="..." description="...">`                                             |
+| Mensagem de retorno               | `<app-alert tone="...">`, com `success`, `warning`, `error` ou `info`                         |
+| Status de solicitação ou cadastro | `<app-status-badge [status]="item.status">{{ item.statusLabel }}</app-status-badge>`          |
+| Confirmar ação de impacto         | `inject(Confirmation).confirm({ title, message, confirmLabel })`                              |
+| Erro de campo vindo do back-end   | `[appFieldErrors]="erros()"` no `matInput` ou `mat-select`, com um `<mat-error>` por mensagem |
+
+- **Classes utilitárias** em `src/styles.scss`: `.card`, `.form-grid`, `.table-scroll`, `.cell-secondary`, `.cell-actions`, `.button-danger`, `.button-small`, `.auth-page` e `.auth-card`.
+- **Datas** digitadas como dd/mm/aaaa e **paginador** em português já vêm configurados em `src/app/core/material/`.
+- **Tema escuro**: segue o sistema operacional e pode ser trocado pelo botão da barra superior; a escolha fica salva no navegador.
+
 ## Arquitetura
 
 O frontend está organizado em features correspondentes aos módulos do backend:

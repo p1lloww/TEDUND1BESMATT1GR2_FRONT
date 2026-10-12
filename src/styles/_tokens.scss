@@ -1,0 +1,133 @@
+// Tokens da identidade visual do SCEA. Nenhum componente usa cor, espaço, raio ou sombra fora daqui.
+// O tema escuro troca só os valores: entra pela preferência do sistema ou por data-theme="dark" no <html>.
+
+@mixin dark-colors {
+  color-scheme: dark;
+
+  --surface-page: #0a101c;
+  --surface: #121a2b;
+  --surface-sunken: #1b2538;
+  --surface-raised: #1f2b42;
+  --border: #232d42;
+  --border-raised: #46546e;
+  --border-strong: #6f819d;
+
+  --ink: #e8edf5;
+  --ink-muted: #a3b1c6;
+
+  --brand: #1f3a68;
+
+  --primary: #7aa5ff;
+  --primary-hover: #a3c0ff;
+  --primary-soft: #1a2d55;
+  --on-primary: #0a101c;
+
+  --success: #6ee7a0;
+  --success-soft: #0f2a1d;
+  --success-border: #1f6b43;
+  --warning: #fdba74;
+  --warning-soft: #33200d;
+  --warning-border: #8a4a14;
+  --danger: #ff9a8f;
+  --danger-soft: #351513;
+  --danger-border: #8f2f27;
+  --on-danger: #2a0b08;
+
+  --overlay: rgb(0 0 0 / 70%);
+  --shadow-bar: 0 0.25rem 0.75rem rgb(0 0 0 / 40%);
+  --shadow-overlay: 0 1.25rem 3rem rgb(0 0 0 / 60%);
+}
+
+:root {
+  color-scheme: light;
+
+  --surface-page: #f8fafc;
+  --surface: #ffffff;
+  --surface-sunken: #eef2f7;
+  --surface-raised: #ffffff;
+  --border: #d9e0e7;
+  --border-raised: #b6c0cd;
+  --border-strong: #7a8799;
+
+  --ink: #0f172a;
+  --ink-muted: #475569;
+
+  --brand: #172b4d;
+  --brand-soft: #84adff;
+  --on-brand: #ffffff;
+  --on-brand-muted: #e6edf7;
+  --on-brand-hover: rgb(255 255 255 / 10%);
+  --on-brand-active: rgb(255 255 255 / 16%);
+
+  --primary: #1d4ed8;
+  --primary-hover: #1849a9;
+  --primary-soft: #dbeafe;
+  --on-primary: #ffffff;
+
+  --accent: #f59e0b;
+  --on-accent: #0f172a;
+
+  --success: #166534;
+  --success-soft: #ecfdf3;
+  --success-border: #86efac;
+  --warning: #9a3412;
+  --warning-soft: #fff7ed;
+  --warning-border: #fdba74;
+  --danger: #b42318;
+  --danger-soft: #fef2f2;
+  --danger-border: #fca5a5;
+  --on-danger: #ffffff;
+
+  --focus: var(--primary);
+  --focus-on-brand: var(--brand-soft);
+  --overlay: rgb(15 23 42 / 65%);
+
+  --shadow-bar: 0 0.25rem 0.75rem rgb(15 23 42 / 15%);
+  --shadow-overlay: 0 1.25rem 3rem rgb(15 23 42 / 25%);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --control-height: 2.75rem;
+  --control-height-sm: 2.25rem;
+  --field-height: 3rem;
+  --content-max: 75rem;
+
+  --font-display: Archivo, 'Arial Narrow', Arial, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-colors;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-colors;
+}
+
+@font-face {
+  font-family: Archivo;
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url('/fonts/Archivo-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/IBMPlexSans-Variable.woff2') format('woff2');
+}

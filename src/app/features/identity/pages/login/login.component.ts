@@ -1,18 +1,33 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { Auth } from '../../../../core/auth/services/auth.service';
+import { Alert } from '../../../../shared/components/alert/alert.component';
+import { Brand } from '../../../../shared/components/brand/brand.component';
+import { FieldErrors } from '../../../../shared/directives/field-errors.directive';
 import { ApiError } from '../../../../shared/models/api-error';
-import { FormField } from '../../../../shared/components/form-field/form-field.component';
 
 @Component({
   selector: 'app-login',
-  imports: [FormField, ReactiveFormsModule, RouterLink],
+  imports: [
+    Alert,
+    Brand,
+    FieldErrors,
+    MatButton,
+    MatError,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
 })
 export class Login implements OnInit {
   private readonly auth = inject(Auth);

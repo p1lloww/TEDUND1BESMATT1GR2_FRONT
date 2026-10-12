@@ -1,0 +1,151 @@
+<app-page-header
+  title="Guia de estilo"
+  description="Os padrões de tela do SCEA com os componentes reais. Copie daqui ao montar uma tela nova."
+>
+  <button type="button" matButton="outlined">Ação secundária</button>
+  <button type="button" matButton="filled">Cadastrar espaço</button>
+</app-page-header>
+
+<section class="guide-section" aria-labelledby="guide-buttons">
+  <h2 id="guide-buttons">Botões</h2>
+
+  <div class="guide-row">
+    <button type="button" matButton="filled">Salvar</button>
+    <button type="button" matButton="outlined">Cancelar</button>
+    <button type="button" matButton="filled" class="button-danger">Inativar</button>
+    <button type="button" matButton>Limpar filtros</button>
+    <button type="button" matButton="filled" disabled>Salvando...</button>
+    <button type="button" matButton="outlined" class="button-small">Editar</button>
+  </div>
+</section>
+
+<section class="guide-section" aria-labelledby="guide-alerts">
+  <h2 id="guide-alerts">Avisos</h2>
+
+  <div class="guide-stack">
+    <app-alert tone="success">Senha definida com sucesso. Entre com sua nova senha.</app-alert>
+    <app-alert tone="warning">Sua sessão expirou. Entre novamente para continuar.</app-alert>
+    <app-alert tone="error">
+      O espaço já tem reserva aprovada em 13/10/2026, das 07:00 às 09:30. Escolha outro horário.
+    </app-alert>
+    <app-alert tone="info">
+      Se existir uma conta ativa para este e-mail, enviaremos um link para redefinir a senha.
+    </app-alert>
+  </div>
+</section>
+
+<section class="guide-section" aria-labelledby="guide-status">
+  <h2 id="guide-status">Selos de status</h2>
+
+  <div class="guide-row">
+    @for (status of statuses; track status.code) {
+      <app-status-badge [status]="status.code">{{ status.label }}</app-status-badge>
+    }
+  </div>
+</section>
+
+<section class="guide-section" aria-labelledby="guide-form">
+  <h2 id="guide-form">Formulário</h2>
+
+  <form class="card form-grid guide-form" [formGroup]="form">
+    <mat-form-field>
+      <mat-label>Nome do espaço</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="type">
+        <mat-option value="LABORATORY">Laboratório</mat-option>
+        <mat-option value="ROOM">Sala</mat-option>
+        <mat-option value="AUDITORIUM">Auditório</mat-option>
+      </mat-select>
+      <mat-hint>O tipo não pode ser alterado depois do cadastro.</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>E-mail de contato</mat-label>
+      <input matInput type="email" formControlName="email" [appFieldErrors]="emailErrors()" />
+
+      @for (error of emailErrors(); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Data de uso</mat-label>
+      <input matInput formControlName="date" placeholder="dd/mm/aaaa" [matDatepicker]="picker" />
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-datepicker #picker />
+    </mat-form-field>
+
+    <mat-form-field class="form-grid__wide">
+      <mat-label>Observações</mat-label>
+      <textarea matInput formControlName="notes" rows="3"></textarea>
+    </mat-form-field>
+
+    <div class="form-grid__actions">
+      <button type="button" matButton="outlined">Cancelar</button>
+      <button type="submit" matButton="filled">Salvar</button>
+    </div>
+  </form>
+</section>
+
+<section class="guide-section" aria-labelledby="guide-table">
+  <h2 id="guide-table">Tabela</h2>
+
+  <div class="table-scroll">
+    <table mat-table [dataSource]="requests">
+      <ng-container matColumnDef="space">
+        <th mat-header-cell *matHeaderCellDef>Espaço</th>
+        <td mat-cell *matCellDef="let request">
+          {{ request.space }}
+          <span class="cell-secondary">{{ request.detail }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Data e horário</th>
+        <td mat-cell *matCellDef="let request">
+          {{ request.date }}
+          <span class="cell-secondary">{{ request.time }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="requester">
+        <th mat-header-cell *matHeaderCellDef>Solicitante</th>
+        <td mat-cell *matCellDef="let request">{{ request.requester }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let request">
+          <app-status-badge [status]="request.status">{{ request.statusLabel }}</app-status-badge>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Ações</span></th>
+        <td mat-cell class="cell-actions" *matCellDef="let request">
+          <button type="button" matButton="outlined" class="button-small">Analisar</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+
+    <mat-paginator [length]="37" [pageSize]="10" [pageSizeOptions]="[10, 20, 50]" />
+  </div>
+</section>
+
+<section class="guide-section" aria-labelledby="guide-dialog">
+  <h2 id="guide-dialog">Diálogo de confirmação</h2>
+
+  <div class="guide-row">
+    <button type="button" matButton="filled" class="button-danger" (click)="confirmDeactivation()">
+      Inativar espaço
+    </button>
+    <span>{{ lastAnswer() }}</span>
+  </div>
+</section>
