@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { academicCenter, institutionSummary, pageOf } from '../../testing/academic.fixtures';
-import { PageDriver } from '../../testing/page';
+import { PageDriver } from '../../../../shared/testing/page-driver';
 import { CenterList } from './center-list.component';
 
 describe('CenterList', () => {
