@@ -22,6 +22,7 @@ export class DefinePassword {
 
   readonly isSubmitting = signal(false);
   readonly generalError = signal('');
+  readonly canRequestNewLink = signal(true);
   readonly apiError = signal<ApiError | null>(null);
 
   readonly token = this.route.snapshot.queryParamMap.get('token')?.trim() ?? '';
@@ -33,6 +34,7 @@ export class DefinePassword {
 
   submit(): void {
     this.generalError.set('');
+    this.canRequestNewLink.set(true);
     this.apiError.set(null);
 
     if (!this.token) {
@@ -62,6 +64,12 @@ export class DefinePassword {
           });
         },
         error: (error: HttpErrorResponse) => {
+          if (error.status === 0) {
+            this.canRequestNewLink.set(false);
+            this.generalError.set('Não foi possível conectar ao servidor. Tente novamente.');
+            return;
+          }
+
           const apiError = this.readApiError(error);
           this.apiError.set(apiError);
 

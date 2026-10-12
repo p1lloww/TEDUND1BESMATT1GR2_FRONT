@@ -90,5 +90,6 @@ describe('ForgotPassword', () => {
     );
 
     expect(component.emailErrors()).toContain('Informe um e-mail válido.');
+    expect(component.generalError()).toBe('');
   });
 });

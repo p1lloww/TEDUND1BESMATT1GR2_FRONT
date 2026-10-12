@@ -57,6 +57,11 @@ export class ForgotPassword {
         error: (error: HttpErrorResponse) => {
           const apiError = this.readApiError(error);
           this.apiError.set(apiError);
+
+          if (getFieldErrors(apiError, 'email').length > 0) {
+            return;
+          }
+
           this.generalError.set(
             apiError?.message ?? 'Não foi possível solicitar o link. Tente novamente.',
           );

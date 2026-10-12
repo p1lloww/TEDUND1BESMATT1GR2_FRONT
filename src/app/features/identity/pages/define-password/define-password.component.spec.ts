@@ -197,6 +197,27 @@ describe('DefinePassword', () => {
     expect(component.passwordErrors()).toEqual([]);
   });
 
+  it('should not blame the link when the server is unreachable', () => {
+    component.form.setValue({
+      newPassword: 'SenhaSegura123',
+      confirmPassword: 'SenhaSegura123',
+    });
+
+    component.submit();
+
+    httpTesting.expectOne('/api/auth/password').error(new ProgressEvent('error'));
+    fixture.detectChanges();
+
+    const message = (fixture.nativeElement as HTMLElement).querySelector(
+      '.define-password-message--error',
+    );
+
+    expect(message?.textContent).toContain(
+      'Não foi possível conectar ao servidor. Tente novamente.',
+    );
+    expect(message?.querySelector('a')).toBeNull();
+  });
+
   it('should not cut a pasted password longer than the limit', () => {
     const inputs = (fixture.nativeElement as HTMLElement).querySelectorAll('input');
 
