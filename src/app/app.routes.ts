@@ -18,13 +18,24 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'forgot-password',
+    path: 'esqueci-senha',
     loadComponent: () =>
       import('./features/identity/pages/forgot-password/forgot-password.component').then(
         (component) => component.ForgotPassword,
       ),
   },
-
+  {
+    path: 'forgot-password',
+    pathMatch: 'full',
+    redirectTo: 'esqueci-senha',
+  },
+  {
+    path: 'definir-senha',
+    loadComponent: () =>
+      import('./features/identity/pages/define-password/define-password.component').then(
+        (component) => component.DefinePassword,
+      ),
+  },
   {
     path: 'access-denied',
     canActivate: [authGuard],

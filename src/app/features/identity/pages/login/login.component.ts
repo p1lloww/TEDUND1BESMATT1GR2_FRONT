@@ -25,6 +25,8 @@ export class Login implements OnInit {
 
   readonly sessionExpired = this.route.snapshot.queryParamMap.get('sessionExpired') === 'true';
 
+  readonly passwordDefined = this.route.snapshot.queryParamMap.get('passwordDefined') === 'true';
+
   readonly form = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.maxLength(72)]],

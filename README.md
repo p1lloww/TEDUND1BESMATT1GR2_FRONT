@@ -64,7 +64,8 @@ Os recursos compartilhados com toda a aplicação ficam em `core`. O serviço HT
 O acesso ao sistema começa em `/login` (IDA-06). Os recursos ficam em `src/app/core/auth`:
 
 - `Auth` (`services/auth.service.ts`): chama `POST /api/auth/login` e `POST /api/auth/logout` e guarda a sessão (token, expiração e perfis) no `sessionStorage`, que some ao fechar a aba.
-- `authInterceptor`: envia o token em `Authorization: Bearer <token>` em toda chamada à API, exceto no login. Se o back-end responder `401`, limpa a sessão e leva ao login com o aviso de sessão expirada, guardando a rota em que o usuário estava.
+- - `authInterceptor`: envia o token em `Authorization: Bearer <token>` nas chamadas protegidas. Login, solicitação de recuperação e definição de senha são endpoints públicos e não recebem o token. Se uma chamada protegida responder `401`, o interceptor limpa a sessão e leva ao login com o aviso de sessão expirada, guardando a rota em que o usuário estava.
+
 - `authGuard` e `roleGuard`: sem sessão, a rota leva ao login (com `returnUrl`); sem o perfil exigido, leva a `/access-denied`.
 - `MODULE_ROLES` (`models/module-roles.ts`): perfis que enxergam cada módulo. As rotas e o menu leem daqui.
 
@@ -77,6 +78,35 @@ O acesso ao sistema começa em `/login` (IDA-06). Os recursos ficam em `src/app/
 Os perfis são acumuláveis (RF002): o usuário vê a soma dos módulos de todos os seus perfis.
 
 Guards e menu só organizam a tela. Quem autoriza cada operação é o back-end (RNF022): esconder um item do menu não substitui a verificação do perfil na API.
+
+
+
+### Recuperação e definição de senha
+
+A recuperação e a definição de senha são realizadas por páginas públicas:
+
+- `/esqueci-senha`: solicita um link de redefinição pelo e-mail;
+- `/definir-senha?token=...`: permite criar uma senha utilizando o token recebido;
+- `/forgot-password`: redireciona para `/esqueci-senha` para manter compatibilidade com links anteriores.
+
+A página de definição de senha atende tanto ao primeiro acesso por convite quanto à redefinição de uma senha existente. O frontend envia o token e a nova senha para o backend, sem armazenar o token na sessão.
+
+A solicitação de recuperação sempre apresenta a mesma mensagem neutra:
+
+> Se existir uma conta ativa para este e-mail, enviaremos um link para redefinir a senha.
+
+Esse comportamento evita revelar se determinado e-mail está cadastrado no sistema. Links inválidos, expirados ou já utilizados apresentam uma mensagem de erro e oferecem acesso à solicitação de um novo link.
+
+Após definir a senha com sucesso, o usuário é redirecionado para o login e recebe uma confirmação visual.
+
+Endpoints utilizados:
+
+- `POST /api/auth/password/forgot`;
+- `POST /api/auth/password`.
+
+As regras de validade do token e segurança da senha são responsabilidade do backend, conforme o RNF022.
+
+
 
 ## Ambientes
 

@@ -2,7 +2,14 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { finalize, Observable, tap } from 'rxjs';
 
 import { Api } from '../../services/api.service';
-import { AuthRole, AuthSession, LoginRequest, LoginResponse } from '../models/auth';
+import {
+  AuthRole,
+  AuthSession,
+  DefinePasswordRequest,
+  ForgotPasswordRequest,
+  LoginRequest,
+  LoginResponse,
+} from '../models/auth';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +27,14 @@ export class Auth {
     return this.api
       .post<LoginResponse>('/auth/login', credentials)
       .pipe(tap((response) => this.storeSession(response)));
+  }
+
+  forgotPassword(request: ForgotPasswordRequest): Observable<void> {
+    return this.api.post<void>('/auth/password/forgot', request);
+  }
+
+  definePassword(request: DefinePasswordRequest): Observable<void> {
+    return this.api.post<void>('/auth/password', request);
   }
 
   logout(): Observable<void> {
