@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { developmentRoutes } from '../environments/environment';
 import { authGuard } from './core/auth/guards/auth.guard';
 import { roleGuard } from './core/auth/guards/role.guard';
 import { MODULE_ROLES } from './core/auth/models/module-roles';
@@ -87,6 +88,7 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/audit/audit.routes').then((featureRoutes) => featureRoutes.AUDIT_ROUTES),
   },
+  ...developmentRoutes,
   {
     path: '**',
     redirectTo: 'login',

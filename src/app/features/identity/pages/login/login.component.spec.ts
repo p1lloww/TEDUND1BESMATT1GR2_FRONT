@@ -70,7 +70,7 @@ describe('Login after the password definition', () => {
   it('should show the success message when coming from the password definition', async () => {
     await createWith({ passwordDefined: 'true' });
 
-    const message = (fixture.nativeElement as HTMLElement).querySelector('.login-message--success');
+    const message = (fixture.nativeElement as HTMLElement).querySelector('.alert--success');
 
     expect(message?.textContent).toContain('Senha definida com sucesso. Entre com sua nova senha.');
   });
@@ -78,8 +78,6 @@ describe('Login after the password definition', () => {
   it('should not show the success message on a regular access', async () => {
     await createWith({});
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('.login-message--success'),
-    ).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.alert--success')).toBeNull();
   });
 });

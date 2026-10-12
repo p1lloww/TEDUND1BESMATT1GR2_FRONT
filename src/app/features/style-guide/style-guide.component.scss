@@ -1,0 +1,23 @@
+.guide-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--space-6);
+  gap: var(--space-4);
+}
+
+.guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.guide-stack {
+  display: grid;
+  max-width: 40rem;
+  gap: var(--space-3);
+}
+
+.guide-form {
+  max-width: 48rem;
+}

@@ -1,10 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatToolbar } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { AuthRole } from './core/auth/models/auth';
 import { MODULE_ROLES } from './core/auth/models/module-roles';
 import { Auth } from './core/auth/services/auth.service';
+import { Brand } from './shared/components/brand/brand.component';
+import { ThemeToggle } from './shared/components/theme-toggle/theme-toggle.component';
 
 interface NavigationLink {
   path: string;
@@ -22,7 +26,7 @@ const NAVIGATION_LINKS: readonly NavigationLink[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Brand, MatButton, MatToolbar, RouterLink, RouterLinkActive, RouterOutlet, ThemeToggle],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
@@ -32,6 +36,7 @@ export class App {
 
   readonly session = this.auth.session;
   readonly isLoggingOut = signal(false);
+  readonly homeRoute = computed(() => (this.session() ? this.auth.homeRoute() : '/login'));
 
   /** Itens do menu que os perfis acumulados do usuário permitem (RNF002). */
   readonly links = computed(() => {

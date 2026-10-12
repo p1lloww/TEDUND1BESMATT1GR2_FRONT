@@ -1,5 +1,5 @@
 <div class="access-denied">
-  <section class="access-denied__card" aria-labelledby="access-denied-title">
+  <section class="card access-denied__card" aria-labelledby="access-denied-title">
     <span class="access-denied__code" aria-hidden="true">403</span>
 
     <h1 id="access-denied-title">Acesso não permitido</h1>
@@ -10,6 +10,6 @@
       Caso precise desse acesso, entre em contato com um administrador.
     </p>
 
-    <a class="access-denied__button" [routerLink]="homeRoute"> Voltar para a página inicial </a>
+    <a matButton="filled" [routerLink]="homeRoute">Voltar para a página inicial</a>
   </section>
 </div>

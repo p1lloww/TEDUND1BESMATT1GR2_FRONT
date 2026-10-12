@@ -156,7 +156,7 @@ describe('DefinePassword', () => {
     const page = fixture.nativeElement as HTMLElement;
 
     expect(component.generalError()).toBe('');
-    expect(page.querySelector('.define-password-message--error')).toBeNull();
+    expect(page.querySelector('.alert--error')).toBeNull();
   });
 
   it('should offer a new link when the back-end rejects the token', () => {
@@ -188,9 +188,7 @@ describe('DefinePassword', () => {
     );
     fixture.detectChanges();
 
-    const message = (fixture.nativeElement as HTMLElement).querySelector(
-      '.define-password-message--error',
-    );
+    const message = (fixture.nativeElement as HTMLElement).querySelector('.alert--error');
 
     expect(message?.textContent).toContain('Link inválido ou expirado. Peça um novo link.');
     expect(message?.querySelector('a')?.getAttribute('href')).toBe('/esqueci-senha');
@@ -208,9 +206,7 @@ describe('DefinePassword', () => {
     httpTesting.expectOne('/api/auth/password').error(new ProgressEvent('error'));
     fixture.detectChanges();
 
-    const message = (fixture.nativeElement as HTMLElement).querySelector(
-      '.define-password-message--error',
-    );
+    const message = (fixture.nativeElement as HTMLElement).querySelector('.alert--error');
 
     expect(message?.textContent).toContain(
       'Não foi possível conectar ao servidor. Tente novamente.',

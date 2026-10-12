@@ -1,0 +1,21 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.5rem;
+  letter-spacing: 0.04em;
+}
+
+:host(.brand--on-brand) {
+  color: var(--on-brand);
+}
+
+.brand__mark {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+}

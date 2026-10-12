@@ -1,13 +1,16 @@
 @if (session()) {
-  <header class="app-header">
+  <mat-toolbar class="app-header">
     <div class="app-header__content">
-      <span class="app-header__brand">SCEA</span>
+      <a class="app-header__brand" [routerLink]="homeRoute()" aria-label="SCEA, página inicial">
+        <app-brand [onBrand]="true" />
+      </a>
 
       <nav class="app-navigation" aria-label="Navegação principal">
         @for (link of links(); track link.path) {
           <a
             [routerLink]="link.path"
             routerLinkActive="app-navigation__link--active"
+            ariaCurrentWhenActive="page"
             class="app-navigation__link"
           >
             {{ link.label }}
@@ -15,16 +18,23 @@
         }
       </nav>
 
-      <button
-        type="button"
-        class="app-header__logout"
-        [disabled]="isLoggingOut()"
-        (click)="logout()"
-      >
-        {{ isLoggingOut() ? 'Saindo...' : 'Sair' }}
-      </button>
+      <div class="app-header__actions">
+        <app-theme-toggle />
+
+        <button
+          type="button"
+          matButton="filled"
+          class="app-header__logout"
+          [disabled]="isLoggingOut()"
+          (click)="logout()"
+        >
+          {{ isLoggingOut() ? 'Saindo...' : 'Sair' }}
+        </button>
+      </div>
     </div>
-  </header>
+  </mat-toolbar>
+} @else {
+  <app-theme-toggle class="app-theme-toggle--floating" />
 }
 
 <main class="app-content" [class.app-content--framed]="session()">
