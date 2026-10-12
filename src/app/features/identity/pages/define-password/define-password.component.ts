@@ -65,6 +65,10 @@ export class DefinePassword {
           const apiError = this.readApiError(error);
           this.apiError.set(apiError);
 
+          if (getFieldErrors(apiError, 'newPassword').length > 0) {
+            return;
+          }
+
           this.generalError.set(
             apiError?.message ||
               'Não foi possível definir a senha. O link pode estar inválido, expirado ou já ter sido utilizado.',

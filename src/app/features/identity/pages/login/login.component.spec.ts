@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { Login } from './login.component';
 
@@ -38,5 +38,48 @@ describe('Login', () => {
     component.form.controls.email.markAsTouched();
 
     expect(component.emailErrors()).toContain('Informe um e-mail válido.');
+  });
+});
+
+describe('Login after the password definition', () => {
+  let fixture: ComponentFixture<Login>;
+
+  async function createWith(queryParams: Record<string, string>): Promise<void> {
+    sessionStorage.clear();
+
+    await TestBed.configureTestingModule({
+      imports: [Login],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap(queryParams),
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+  }
+
+  it('should show the success message when coming from the password definition', async () => {
+    await createWith({ passwordDefined: 'true' });
+
+    const message = (fixture.nativeElement as HTMLElement).querySelector('.login-message--success');
+
+    expect(message?.textContent).toContain('Senha definida com sucesso. Entre com sua nova senha.');
+  });
+
+  it('should not show the success message on a regular access', async () => {
+    await createWith({});
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.login-message--success'),
+    ).toBeNull();
   });
 });
