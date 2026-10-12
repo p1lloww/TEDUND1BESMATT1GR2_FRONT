@@ -9,7 +9,7 @@ import { Confirmation } from '../../../../shared/components/confirmation-dialog/
 import { PromptOptions } from '../../../../shared/components/prompt-dialog/prompt-dialog.component';
 import { Prompt } from '../../../../shared/components/prompt-dialog/prompt.service';
 import { apiErrorBody, institutionDetails } from '../../testing/academic.fixtures';
-import { PageDriver } from '../../testing/page';
+import { PageDriver } from '../../../../shared/testing/page-driver';
 import { InstitutionDetailsPage } from './institution-details.component';
 
 describe('InstitutionDetailsPage', () => {

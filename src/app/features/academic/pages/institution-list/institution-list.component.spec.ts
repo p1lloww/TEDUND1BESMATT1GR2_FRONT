@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { apiErrorBody, institutionSummary, pageOf } from '../../testing/academic.fixtures';
-import { PageDriver } from '../../testing/page';
+import { PageDriver } from '../../../../shared/testing/page-driver';
 import { InstitutionList } from './institution-list.component';
 
 describe('InstitutionList', () => {

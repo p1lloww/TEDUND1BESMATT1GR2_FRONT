@@ -9,7 +9,7 @@ import { ConfirmationOptions } from '../../../../shared/components/confirmation-
 import { Confirmation } from '../../../../shared/components/confirmation-dialog/confirmation.service';
 import { ProfessorOption } from '../../models/academic';
 import { academicCenter, apiErrorBody, pageOf } from '../../testing/academic.fixtures';
-import { PageDriver } from '../../testing/page';
+import { PageDriver } from '../../../../shared/testing/page-driver';
 import { CenterDetailsPage } from './center-details.component';
 
 const MARIA: ProfessorOption = {

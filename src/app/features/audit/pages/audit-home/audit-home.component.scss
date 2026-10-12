@@ -1,0 +1,69 @@
+.filters__user {
+  flex-basis: 16rem;
+}
+
+// A linha de valores só ocupa espaço quando está aberta.
+.audit-detail-row {
+  display: none;
+  height: auto;
+}
+
+.audit-detail-row--open {
+  display: table-row;
+}
+
+.audit-detail-row:hover {
+  background: none;
+}
+
+.mat-mdc-table .audit-detail {
+  padding: 0 var(--space-4) var(--space-4);
+  border-bottom-color: var(--border);
+}
+
+.audit-id {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.audit-values {
+  width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.audit-values th,
+.audit-values td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.audit-values thead th {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.audit-values tbody th {
+  width: 14rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.audit-values tbody tr > * {
+  border-top: 0.0625rem solid var(--border);
+}
+
+// O que mudou ganha peso e a cor de informação; a palavra "(alterado)" vai para o leitor de tela.
+.audit-values__changed td:last-child {
+  color: var(--primary-hover);
+  font-weight: 600;
+}

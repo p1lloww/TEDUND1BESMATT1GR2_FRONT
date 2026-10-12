@@ -9,7 +9,7 @@ import {
   institutionSummary,
   pageOf,
 } from '../../testing/academic.fixtures';
-import { PageDriver } from '../../testing/page';
+import { PageDriver } from '../../../../shared/testing/page-driver';
 import { CenterForm } from './center-form.component';
 
 describe('CenterForm', () => {
