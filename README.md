@@ -2,42 +2,51 @@
 
 Frontend do Sistema de Controle de Espaços Acadêmicos (SCEA), desenvolvido em Angular.
 
-## Requisitos
+## Como executar
 
-- Node.js 22.22.3 ou superior
-- npm 10 ou superior
+Há dois caminhos. Nos dois, o back-end vem do repositório [TEDUND1BESMATT1GR2_BACK](https://github.com/p1lloww/TEDUND1BESMATT1GR2_BACK).
 
-## Instalação
+### Sistema completo (modo entrega)
+
+É o caminho para quem só quer usar o sistema, e o modo da demonstração: front, back, banco e Mailpit em containers, atrás do proxy Nginx em HTTPS (D23). Precisa só do **Docker**: o Node não precisa estar instalado, porque este front é compilado dentro da imagem do proxy.
+
+1. Clone os dois repositórios **na mesma pasta**, um ao lado do outro.
+2. Siga a seção **"Como executar o sistema"** do [README do back-end](https://github.com/p1lloww/TEDUND1BESMATT1GR2_BACK#como-executar-o-sistema): é lá que ficam o `docker-compose.yml`, o `.env` e as variáveis.
+3. Abra `https://localhost` e entre com o administrador inicial (`SCEA_ADMIN_EMAIL` e `SCEA_ADMIN_PASSWORD` do `.env` do back-end).
+
+Os comandos ficam só no README do back-end, para não haver duas cópias.
+
+### Desenvolvimento
+
+Pré-requisitos:
+
+- Node.js 22 (o mesmo do pipeline e da imagem de entrega) e npm 10 ou superior;
+- o back-end rodando em `http://localhost:8080`, no [modo desenvolvimento](https://github.com/p1lloww/TEDUND1BESMATT1GR2_BACK#modo-desenvolvimento) dele (`docker compose up -d` e `./mvnw spring-boot:run`).
 
 ```bash
-npm install
+npm ci       # instala as dependências exatas do package-lock.json
+npm start    # ng serve em http://localhost:4200
 ```
 
-No Windows, caso o PowerShell bloqueie os scripts do npm, utilize:
+No Windows, caso o PowerShell bloqueie os scripts do npm, use `npm.cmd` no lugar de `npm`.
 
-```powershell
-npm.cmd install
+```
+navegador ──▶ http://localhost:4200 (ng serve)
+                 ├─▶ /        → telas do Angular
+                 └─▶ /api/**  → proxy.conf.json ──▶ http://localhost:8080, sem o /api (back-end)
 ```
 
-## Execução em desenvolvimento
-
-```bash
-npm start
-```
-
-Ou, no Windows:
-
-```powershell
-npm.cmd start
-```
-
-A aplicação ficará disponível em `http://localhost:4200`.
+- **Login:** o administrador inicial do `.env` do back-end (`SCEA_ADMIN_EMAIL` e `SCEA_ADMIN_PASSWORD`).
+- **E-mails:** o convite do docente e a redefinição de senha não saem para fora. Ficam na caixa do Mailpit, em `http://localhost:8025`, e os links apontam para `http://localhost:4200` (D25, D33).
+- **Sem o back-end no ar**, as telas abrem, mas o login e toda chamada a `/api` falham.
 
 ## Build de produção
 
 ```bash
 npm run build
 ```
+
+O resultado fica em `dist/scea-front/browser`. No modo entrega, quem faz esse build é a imagem do proxy.
 
 ## Testes
 
