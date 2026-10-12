@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>{{ options.title }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="prompt-dialog__content">
+    @if (options.message) {
+      <p class="prompt-dialog__message">{{ options.message }}</p>
+    }
+
+    @if (generalError()) {
+      <app-alert tone="error">{{ generalError() }}</app-alert>
+    }
+
+    <mat-form-field>
+      <mat-label>{{ options.label }}</mat-label>
+
+      @if (options.multiline) {
+        <textarea
+          matInput
+          rows="3"
+          formControlName="value"
+          [attr.maxlength]="options.maxLength ?? null"
+          [appFieldErrors]="errors()"
+        ></textarea>
+      } @else {
+        <input
+          matInput
+          formControlName="value"
+          [attr.maxlength]="options.maxLength ?? null"
+          [appFieldErrors]="errors()"
+        />
+      }
+
+      @for (error of errors(); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" matButton="outlined" [mat-dialog-close]="undefined">Voltar</button>
+
+    <button
+      type="submit"
+      matButton="filled"
+      [class.button-danger]="options.tone === 'danger'"
+      [disabled]="isSubmitting()"
+    >
+      {{ isSubmitting() ? 'Salvando...' : options.confirmLabel }}
+    </button>
+  </mat-dialog-actions>
+</form>

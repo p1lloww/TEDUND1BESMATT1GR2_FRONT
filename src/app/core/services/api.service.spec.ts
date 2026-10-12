@@ -61,4 +61,19 @@ describe('Api', () => {
     expect(patch.request.method).toBe('PATCH');
     patch.flush({});
   });
+
+  it('should send the filters as query parameters and leave the empty ones out', () => {
+    service
+      .get('/institutions', { name: 'Católica', acronym: '', status: null, page: 0, size: 20 })
+      .subscribe();
+
+    const request = httpTesting.expectOne(
+      (candidate) => candidate.url === `${environment.apiUrl}/institutions`,
+    );
+
+    expect(request.request.params.keys().sort()).toEqual(['name', 'page', 'size']);
+    expect(request.request.params.get('name')).toBe('Católica');
+    expect(request.request.params.get('page')).toBe('0');
+    request.flush([]);
+  });
 });
