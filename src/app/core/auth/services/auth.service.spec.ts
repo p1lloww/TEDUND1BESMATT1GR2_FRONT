@@ -178,4 +178,43 @@ describe('Auth', () => {
     storeSession(buildSession(['USER']));
     expect(createService().homeRoute()).toBe('/requests');
   });
+
+  it('should request a password recovery link', () => {
+    const service = createService();
+    const body = {
+      email: 'pessoa@ucsal.br',
+    };
+
+    service.forgotPassword(body).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/auth/password/forgot`);
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(body);
+
+    request.flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+  });
+
+  it('should define a password using the link token', () => {
+    const service = createService();
+    const body = {
+      token: 'token-do-link',
+      newPassword: 'SenhaSegura123',
+    };
+
+    service.definePassword(body).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/auth/password`);
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(body);
+
+    request.flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+  });
 });

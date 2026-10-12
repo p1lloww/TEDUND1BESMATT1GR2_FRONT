@@ -13,3 +13,12 @@ export interface LoginResponse {
 }
 
 export type AuthSession = LoginResponse;
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface DefinePasswordRequest {
+  token: string;
+  newPassword: string;
+}

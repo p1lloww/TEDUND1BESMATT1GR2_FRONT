@@ -113,4 +113,37 @@ describe('authInterceptor', () => {
 
     expect(router.url).toBe('/login');
   });
+
+  it.each(['/api/auth/password/forgot', '/api/auth/password'])(
+    'should not send the token to the public endpoint %s',
+    (endpoint) => {
+      storeSession(buildSession(['USER']));
+      configure();
+
+      http.post(endpoint, {}).subscribe();
+
+      const request = httpTesting.expectOne(endpoint);
+
+      expect(request.request.headers.has('Authorization')).toBe(false);
+
+      request.flush({});
+    },
+  );
+
+  it('should not end the session when a public password request returns 401', async () => {
+    storeSession(buildSession(['USER']));
+    configure();
+    await router.navigateByUrl('/spaces');
+
+    http.post('/api/auth/password', {}).subscribe({
+      error: () => undefined,
+    });
+
+    httpTesting.expectOne('/api/auth/password').flush({}, unauthorized);
+
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(TestBed.inject(Auth).session()).not.toBeNull();
+    expect(router.url).toBe('/spaces');
+  });
 });

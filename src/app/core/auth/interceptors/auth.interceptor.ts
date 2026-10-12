@@ -10,10 +10,14 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
   const token = auth.accessToken();
 
-  const isLoginRequest = request.url.endsWith('/auth/login');
+  const publicAuthEndpoints = ['/auth/login', '/auth/password/forgot', '/auth/password'];
+
+  const isPublicAuthRequest = publicAuthEndpoints.some((endpoint) =>
+    request.url.endsWith(endpoint),
+  );
 
   const authenticatedRequest =
-    token && !isLoginRequest
+    token && !isPublicAuthRequest
       ? request.clone({
           setHeaders: {
             Authorization: `Bearer ${token}`,
@@ -23,7 +27,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(authenticatedRequest).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !isLoginRequest) {
+      if (error.status === 401 && !isPublicAuthRequest) {
         auth.clearSession();
 
         const currentUrl = router.url;

@@ -12,6 +12,12 @@
       </p>
     }
 
+    @if (passwordDefined) {
+      <p class="login-message login-message--success" role="status">
+        Senha definida com sucesso. Entre com sua nova senha.
+      </p>
+    }
+
     @if (generalError()) {
       <p class="login-message login-message--error" role="alert">
         {{ generalError() }}
@@ -50,7 +56,7 @@
       </app-form-field>
 
       <div class="login-form__actions">
-        <a routerLink="/forgot-password">Esqueci minha senha</a>
+        <a routerLink="/esqueci-senha">Esqueci minha senha</a>
 
         <button type="submit" [disabled]="isSubmitting()">
           {{ isSubmitting() ? 'Entrando...' : 'Entrar' }}
