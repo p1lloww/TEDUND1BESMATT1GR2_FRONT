@@ -103,6 +103,8 @@ export class ReservationForm implements OnInit {
             }
 
             this.fill(request, options);
+          } else {
+            this.prefill(options);
           }
 
           this.spaceOptions.set(options);
@@ -141,6 +143,19 @@ export class ReservationForm implements OnInit {
           generalMessage(error, FIELDS, 'Não foi possível salvar a reserva. Tente novamente.'),
         );
       },
+    });
+  }
+
+  /** Vindo da consulta de espaços (RF038), o cadastro já abre com o espaço e o período escolhidos. */
+  private prefill(spaces: SpaceOption[]): void {
+    const query = this.route.snapshot.queryParamMap;
+    const spaceId = query.get('spaceId') ?? '';
+
+    this.form.patchValue({
+      spaceId: spaces.some((space) => space.id === spaceId) ? spaceId : '',
+      usageDate: query.get('usageDate') ?? '',
+      startTime: query.get('startTime') ?? '',
+      endTime: query.get('endTime') ?? '',
     });
   }
 

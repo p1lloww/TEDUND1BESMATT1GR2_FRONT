@@ -15,6 +15,7 @@ interface RequestsTab {
 const TABS: readonly RequestsTab[] = [
   { path: 'reservas', label: 'Reservas', roles: ['USER'] },
   { path: 'software', label: 'Software', roles: ['USER'] },
+  { path: 'espacos', label: 'Espaços', roles: ['USER'] },
 ];
 
 /** Moldura do módulo Solicitações: as abas que o perfil da conta alcança e a tela escolhida. */
