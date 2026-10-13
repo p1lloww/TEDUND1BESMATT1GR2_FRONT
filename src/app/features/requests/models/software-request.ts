@@ -38,6 +38,10 @@ export interface MyRequest {
   /** Na solicitação de software, é o laboratório de informática. */
   spaceId: string;
   requestDate: string;
+  /** Data e horários de uso; preenchidos somente para reservas. */
+  usageDate?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
   status: string;
   statusLabel: string;
   /** Motivo da reprovação, quando houver. */

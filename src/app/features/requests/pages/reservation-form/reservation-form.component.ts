@@ -1,0 +1,170 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize, forkJoin, of } from 'rxjs';
+
+import { Alert } from '../../../../shared/components/alert/alert.component';
+import { PageHeader } from '../../../../shared/components/page-header/page-header.component';
+import { FieldErrors } from '../../../../shared/directives/field-errors.directive';
+import {
+  fieldMessages,
+  generalMessage,
+  readApiError,
+} from '../../../../shared/forms/field-messages';
+import { ApiError } from '../../../../shared/models/api-error';
+import { MyReservation, ReservationSpace } from '../../models/reservation';
+import { Reservations } from '../../services/reservations.service';
+
+const FIELDS = ['spaceId', 'usageDate', 'startTime', 'endTime'] as const;
+type Field = (typeof FIELDS)[number];
+
+const MESSAGES: Record<Field, Record<string, string>> = {
+  spaceId: { required: 'Escolha o espaço.' },
+  usageDate: { required: 'Informe a data de uso.' },
+  startTime: { required: 'Informe a hora inicial.' },
+  endTime: { required: 'Informe a hora final.' },
+};
+
+/** Cadastro e edição de reserva (RF039, RF040). Sem `id` na rota é cadastro. */
+@Component({
+  selector: 'app-reservation-form',
+  imports: [
+    Alert,
+    FieldErrors,
+    MatButton,
+    MatError,
+    MatFormField,
+    MatHint,
+    MatInput,
+    MatLabel,
+    MatOption,
+    MatSelect,
+    PageHeader,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
+  templateUrl: './reservation-form.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ReservationForm implements OnInit {
+  private readonly reservations = inject(Reservations);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  protected readonly id = this.route.snapshot.paramMap.get('id');
+  protected readonly isEditing = this.id !== null;
+  protected readonly today = localDate(new Date());
+
+  protected readonly isLoading = signal(true);
+  protected readonly isSubmitting = signal(false);
+  protected readonly loadError = signal('');
+  protected readonly generalError = signal('');
+  protected readonly lockedStatus = signal('');
+  protected readonly spaceOptions = signal<ReservationSpace[]>([]);
+  private readonly apiError = signal<ApiError | null>(null);
+
+  protected readonly form = this.formBuilder.nonNullable.group({
+    spaceId: ['', [Validators.required]],
+    usageDate: ['', [Validators.required]],
+    startTime: ['', [Validators.required]],
+    endTime: ['', [Validators.required]],
+  });
+
+  ngOnInit(): void {
+    forkJoin({
+      spaces: this.reservations.spaces(),
+      requests: this.id ? this.reservations.mine() : of([] as MyReservation[]),
+    })
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: ({ spaces, requests }) => {
+          const options = [...spaces];
+
+          if (this.id) {
+            const request = requests.find((item) => item.id === this.id);
+
+            if (!request) {
+              this.loadError.set('Solicitação de reserva não encontrada.');
+              return;
+            }
+
+            this.fill(request, options);
+          }
+
+          this.spaceOptions.set(options);
+        },
+        error: (error: HttpErrorResponse) =>
+          this.loadError.set(
+            generalMessage(error, [], 'Não foi possível carregar o formulário. Tente novamente.'),
+          ),
+      });
+  }
+
+  protected errors(field: Field): string[] {
+    return fieldMessages(this.form.controls[field], this.apiError(), field, MESSAGES[field]);
+  }
+
+  protected submit(): void {
+    this.generalError.set('');
+    this.apiError.set(null);
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const data = this.form.getRawValue();
+    const request = this.id
+      ? this.reservations.update(this.id, data)
+      : this.reservations.create(data);
+
+    this.isSubmitting.set(true);
+    request.pipe(finalize(() => this.isSubmitting.set(false))).subscribe({
+      next: () => void this.router.navigate(['/requests/reservas']),
+      error: (error: HttpErrorResponse) => {
+        this.apiError.set(readApiError(error));
+        this.generalError.set(
+          generalMessage(error, FIELDS, 'Não foi possível salvar a reserva. Tente novamente.'),
+        );
+      },
+    });
+  }
+
+  private fill(request: MyReservation, spaces: ReservationSpace[]): void {
+    if (request.status !== 'PENDING') {
+      this.lockedStatus.set(request.statusLabel);
+      return;
+    }
+
+    if (!spaces.some((space) => space.id === request.spaceId)) {
+      spaces.unshift({
+        id: request.spaceId,
+        acronym: '—',
+        name: 'Espaço indisponível',
+        computerLab: false,
+      });
+    }
+
+    this.form.setValue({
+      spaceId: request.spaceId,
+      usageDate: request.usageDate,
+      startTime: request.startTime,
+      endTime: request.endTime,
+    });
+  }
+}
+
+/** YYYY-MM-DD in local time, without changing the date through UTC conversion. */
+function localDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}

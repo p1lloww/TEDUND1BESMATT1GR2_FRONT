@@ -6,18 +6,47 @@ import { Auth } from '../../core/auth/services/auth.service';
 import { RequestsHome } from './pages/requests-home/requests-home.component';
 
 /**
- * Entrada do módulo: quem tem o perfil Usuário vai para as solicitações de software; as outras
+ * Entrada do módulo: quem tem o perfil Usuário vai para as reservas; as outras
  * contas ficam na moldura, que avisa que ainda não há telas para elas.
  */
-const startAtSoftware: CanActivateFn = () =>
-  inject(Auth).hasAnyRole(['USER']) ? inject(Router).createUrlTree(['/requests/software']) : true;
+const startAtReservations: CanActivateFn = () =>
+  inject(Auth).hasAnyRole(['USER']) ? inject(Router).createUrlTree(['/requests/reservas']) : true;
 
 export const REQUESTS_ROUTES: Routes = [
   {
     path: '',
     component: RequestsHome,
     children: [
-      { path: '', pathMatch: 'full', canActivate: [startAtSoftware], children: [] },
+      { path: '', pathMatch: 'full', canActivate: [startAtReservations], children: [] },
+      {
+        path: 'reservas',
+        canActivate: [roleGuard],
+        data: { roles: ['USER'] },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./pages/reservation-list/reservation-list.component').then(
+                (component) => component.ReservationList,
+              ),
+          },
+          {
+            path: 'nova',
+            loadComponent: () =>
+              import('./pages/reservation-form/reservation-form.component').then(
+                (component) => component.ReservationForm,
+              ),
+          },
+          {
+            path: ':id/editar',
+            loadComponent: () =>
+              import('./pages/reservation-form/reservation-form.component').then(
+                (component) => component.ReservationForm,
+              ),
+          },
+        ],
+      },
       {
         path: 'software',
         canActivate: [roleGuard],

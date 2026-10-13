@@ -1,4 +1,5 @@
 import { CatalogSpace, MyRequest, SoftwareRequest } from '../models/software-request';
+import { MyReservation, Reservation } from '../models/reservation';
 
 export function catalogSpace(overrides: Partial<CatalogSpace> = {}): CatalogSpace {
   return {
@@ -41,6 +42,40 @@ export function myRequest(overrides: Partial<MyRequest> = {}): MyRequest {
     status: 'PENDING',
     statusLabel: 'Pendente',
     justification: null,
+    ...overrides,
+  };
+}
+
+export function myReservation(overrides: Partial<MyReservation> = {}): MyReservation {
+  return {
+    id: 'res-1',
+    type: 'RESERVATION',
+    spaceId: 'lab-1',
+    requestDate: '2026-10-12',
+    usageDate: '2026-10-20',
+    startTime: '08:00',
+    endTime: '10:00',
+    status: 'PENDING',
+    statusLabel: 'Pendente',
+    justification: null,
+    ...overrides,
+  };
+}
+
+export function reservation(overrides: Partial<Reservation> = {}): Reservation {
+  return {
+    id: 'res-1',
+    spaceId: 'lab-1',
+    requesterProfessorId: 'prof-1',
+    requesterName: 'Maria Souza',
+    requesterCenterId: 'center-1',
+    requesterCenterName: 'Escola de Engenharias',
+    requestDate: '2026-10-12',
+    usageDate: '2026-10-20',
+    startTime: '08:00',
+    endTime: '10:00',
+    status: 'PENDING',
+    statusLabel: 'Pendente',
     ...overrides,
   };
 }

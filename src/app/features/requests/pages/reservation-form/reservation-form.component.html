@@ -1,0 +1,75 @@
+<app-page-header
+  [title]="isEditing ? 'Editar reserva' : 'Nova reserva'"
+  description="Informe um espaço, a data e a faixa de horário desejada. A reserva fica Pendente até a análise do colaborador."
+/>
+
+@if (loadError()) {
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+  <p><a routerLink="/requests/reservas">Voltar para as reservas</a></p>
+} @else if (isLoading()) {
+  <p class="muted" role="status">Carregando...</p>
+} @else if (lockedStatus()) {
+  <app-alert tone="warning">
+    Só é possível editar uma reserva Pendente. Esta está "{{ lockedStatus() }}".
+  </app-alert>
+  <p><a routerLink="/requests/reservas">Voltar para as reservas</a></p>
+} @else if (!spaceOptions().length) {
+  <app-alert tone="info">Não há espaço acadêmico ativo na sua IES para reservar.</app-alert>
+  <p><a routerLink="/requests/reservas">Voltar para as reservas</a></p>
+} @else {
+  <form class="card form-grid entity-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (generalError()) {
+      <app-alert class="form-grid__wide" tone="error">{{ generalError() }}</app-alert>
+    }
+
+    <mat-form-field class="form-grid__wide">
+      <mat-label>Espaço acadêmico</mat-label>
+      <mat-select formControlName="spaceId" [appFieldErrors]="errors('spaceId')">
+        @for (space of spaceOptions(); track space.id) {
+          <mat-option [value]="space.id">{{ space.acronym }} · {{ space.name }}</mat-option>
+        }
+      </mat-select>
+
+      @for (error of errors('spaceId'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Data de uso</mat-label>
+      <input matInput type="date" formControlName="usageDate" [min]="today" [appFieldErrors]="errors('usageDate')" />
+      <mat-hint>Hoje ou uma data futura.</mat-hint>
+
+      @for (error of errors('usageDate'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <span aria-hidden="true"></span>
+
+    <mat-form-field>
+      <mat-label>Hora inicial</mat-label>
+      <input matInput type="time" formControlName="startTime" [appFieldErrors]="errors('startTime')" />
+
+      @for (error of errors('startTime'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Hora final</mat-label>
+      <input matInput type="time" formControlName="endTime" [appFieldErrors]="errors('endTime')" />
+
+      @for (error of errors('endTime'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-grid__actions">
+      <a matButton="outlined" routerLink="/requests/reservas">Cancelar</a>
+      <button type="submit" matButton="filled" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Enviar reserva' }}
+      </button>
+    </div>
+  </form>
+}
