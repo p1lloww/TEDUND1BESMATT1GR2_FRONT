@@ -18,6 +18,14 @@ export class Api {
     return this.http.get<T>(this.buildUrl(endpoint), { params: this.buildParams(query) });
   }
 
+  /** Arquivo para download, como o PDF de um relatório. */
+  getBlob(endpoint: string, query: ApiQuery = {}): Observable<Blob> {
+    return this.http.get(this.buildUrl(endpoint), {
+      params: this.buildParams(query),
+      responseType: 'blob',
+    });
+  }
+
   post<T>(endpoint: string, body: unknown): Observable<T> {
     return this.http.post<T>(this.buildUrl(endpoint), body);
   }

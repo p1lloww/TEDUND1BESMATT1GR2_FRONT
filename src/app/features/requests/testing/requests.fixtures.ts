@@ -1,4 +1,5 @@
 import { CatalogSpace, MyRequest, SoftwareRequest } from '../models/software-request';
+import { ReportRequest, ReportSpace, RequestReport } from '../models/request-report';
 import { MyReservation, Reservation } from '../models/reservation';
 import { CatalogSpaceDetails } from '../models/space-catalog';
 
@@ -103,6 +104,62 @@ export function reservation(overrides: Partial<Reservation> = {}): Reservation {
     endTime: '10:00',
     status: 'PENDING',
     statusLabel: 'Pendente',
+    ...overrides,
+  };
+}
+
+export function reportSpace(overrides: Partial<ReportSpace> = {}): ReportSpace {
+  return {
+    id: 'lab-1',
+    acronym: 'LAB3',
+    name: 'Laboratório de Informática 3',
+    type: 'LABORATORY',
+    description: 'Laboratório com 30 computadores.',
+    capacity: 30,
+    location: 'Prédio B, 2º andar',
+    registeredAt: '2026-09-01',
+    status: 'ACTIVE',
+    statusLabel: 'Ativo',
+    inactivationReason: null,
+    ...overrides,
+  };
+}
+
+export function reportRequest(overrides: Partial<ReportRequest> = {}): ReportRequest {
+  return {
+    id: 'res-1',
+    type: 'RESERVATION',
+    spaceId: 'lab-1',
+    spaceAcronym: 'LAB3',
+    spaceName: 'Laboratório de Informática 3',
+    requesterProfessorId: 'prof-1',
+    requesterName: 'Maria Souza',
+    requestDate: '2026-10-05',
+    usageDate: '2026-10-20',
+    startTime: '08:00',
+    endTime: '10:00',
+    status: 'APPROVED',
+    statusLabel: 'Aprovada',
+    justification: null,
+    reviewedByProfessorId: 'prof-2',
+    reviewerName: 'Carlos Lima',
+    reviewedAt: '2026-10-06T15:30:00Z',
+    softwareItems: null,
+    ...overrides,
+  };
+}
+
+export function requestReport(overrides: Partial<RequestReport> = {}): RequestReport {
+  return {
+    audience: 'COLLABORATOR',
+    from: '2026-10-01',
+    to: '2026-10-13',
+    professorId: 'prof-2',
+    professorName: 'Carlos Lima',
+    academicCenterId: 'center-1',
+    academicCenterName: 'Escola de Engenharias',
+    spaces: [reportSpace()],
+    requests: [reportRequest()],
     ...overrides,
   };
 }
