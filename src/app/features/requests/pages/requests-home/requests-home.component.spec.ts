@@ -34,17 +34,19 @@ describe('RequestsHome', () => {
     return Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
   }
 
-  it('should offer the reservation, software and report tabs to the user profile', async () => {
+  it('should offer the reservation, software, spaces and report tabs to the user profile', async () => {
     const links = await tabs(['USER']);
 
     expect(links.map((tab) => tab.textContent?.trim())).toEqual([
       'Reservas',
       'Software',
+      'Espaços',
       'Meu relatório',
     ]);
     expect(links.map((tab) => tab.getAttribute('href'))).toEqual([
       '/reservas',
       '/software',
+      '/espacos',
       '/relatorios/usuario',
     ]);
   });
@@ -62,6 +64,7 @@ describe('RequestsHome', () => {
     expect(links.map((tab) => tab.textContent?.trim())).toEqual([
       'Reservas',
       'Software',
+      'Espaços',
       'Meu relatório',
       'Relatório do CA',
     ]);

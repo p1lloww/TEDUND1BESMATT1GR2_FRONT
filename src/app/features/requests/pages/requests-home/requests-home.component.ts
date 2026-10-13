@@ -15,6 +15,7 @@ interface RequestsTab {
 const TABS: readonly RequestsTab[] = [
   { path: 'reservas', label: 'Reservas', roles: ['USER'] },
   { path: 'software', label: 'Software', roles: ['USER'] },
+  { path: 'espacos', label: 'Espaços', roles: ['USER'] },
   { path: 'relatorios/usuario', label: 'Meu relatório', roles: ['USER'] },
   { path: 'relatorios/colaborador', label: 'Relatório do CA', roles: ['COLLABORATOR'] },
 ];

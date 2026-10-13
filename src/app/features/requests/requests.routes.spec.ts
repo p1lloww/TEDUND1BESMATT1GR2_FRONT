@@ -67,4 +67,12 @@ describe('REQUESTS_ROUTES', () => {
   it('should refuse the reservation screens to an account without the user profile', async () => {
     expect(await open(['COLLABORATOR'], '/requests/reservas/nova')).toBe('/access-denied');
   });
+
+  it('should open the consultation of spaces to the user profile (RF038)', async () => {
+    expect(await open(['USER'], '/requests/espacos')).toBe('/requests/espacos');
+  });
+
+  it('should refuse the consultation of spaces to an account without the user profile', async () => {
+    expect(await open(['COLLABORATOR'], '/requests/espacos')).toBe('/access-denied');
+  });
 });

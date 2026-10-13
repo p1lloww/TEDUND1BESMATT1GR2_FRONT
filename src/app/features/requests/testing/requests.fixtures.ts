@@ -1,6 +1,7 @@
 import { CatalogSpace, MyRequest, SoftwareRequest } from '../models/software-request';
 import { ReportRequest, ReportSpace, RequestReport } from '../models/request-report';
 import { MyReservation, Reservation } from '../models/reservation';
+import { CatalogSpaceDetails } from '../models/space-catalog';
 
 export function catalogSpace(overrides: Partial<CatalogSpace> = {}): CatalogSpace {
   return {
@@ -8,6 +9,32 @@ export function catalogSpace(overrides: Partial<CatalogSpace> = {}): CatalogSpac
     acronym: 'LAB3',
     name: 'Laboratório de Informática 3',
     computerLab: true,
+    ...overrides,
+  };
+}
+
+export function catalogSpaceDetails(
+  overrides: Partial<CatalogSpaceDetails> = {},
+): CatalogSpaceDetails {
+  return {
+    ...catalogSpace(),
+    academicCenterId: 'center-1',
+    type: 'LABORATORY',
+    description: 'Laboratório com projetor.',
+    capacity: 30,
+    location: 'Prédio B, 2º andar',
+    computerTypeName: 'Desktop',
+    softwares: [
+      {
+        id: 'soft-1',
+        name: 'IntelliJ IDEA',
+        downloadUrl: 'https://www.jetbrains.com/idea/download',
+        licenseType: 'PROPRIETARY',
+        purpose: 'Aulas de programação em Java.',
+        subjects: ['Arquitetura de Software', 'POO'],
+      },
+    ],
+    reservedPeriods: [{ usageDate: '2026-10-20', startTime: '08:00', endTime: '10:00' }],
     ...overrides,
   };
 }
