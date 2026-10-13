@@ -64,6 +64,62 @@ export const ACADEMIC_ROUTES: Routes = [
             (component) => component.CenterForm,
           ),
       },
+      {
+        path: 'cursos',
+        loadComponent: () =>
+          import('./pages/course-list/course-list.component').then(
+            (component) => component.CourseList,
+          ),
+      },
+      {
+        path: 'cursos/novo',
+        loadComponent: () =>
+          import('./pages/course-form/course-form.component').then(
+            (component) => component.CourseForm,
+          ),
+      },
+      {
+        path: 'cursos/:id',
+        loadComponent: () =>
+          import('./pages/course-details/course-details.component').then(
+            (component) => component.CourseDetailsPage,
+          ),
+      },
+      {
+        path: 'cursos/:id/editar',
+        loadComponent: () =>
+          import('./pages/course-form/course-form.component').then(
+            (component) => component.CourseForm,
+          ),
+      },
+      {
+        path: 'docentes',
+        loadComponent: () =>
+          import('./pages/professor-list/professor-list.component').then(
+            (component) => component.ProfessorList,
+          ),
+      },
+      {
+        path: 'docentes/novo',
+        loadComponent: () =>
+          import('./pages/professor-form/professor-form.component').then(
+            (component) => component.ProfessorForm,
+          ),
+      },
+      {
+        path: 'docentes/:id',
+        loadComponent: () =>
+          import('./pages/professor-details/professor-details.component').then(
+            (component) => component.ProfessorDetailsPage,
+          ),
+      },
+      {
+        path: 'docentes/:id/editar',
+        loadComponent: () =>
+          import('./pages/professor-form/professor-form.component').then(
+            (component) => component.ProfessorForm,
+          ),
+      },
     ],
   },
 ];

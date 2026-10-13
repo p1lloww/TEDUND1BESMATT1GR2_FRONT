@@ -1,0 +1,99 @@
+<app-page-header
+  [title]="isEditing ? 'Editar curso' : 'Cadastrar curso'"
+  [description]="
+    isEditing
+      ? 'O coordenador é definido na página do curso.'
+      : 'A data de cadastramento e a situação são registradas pelo sistema.'
+  "
+/>
+
+@if (loadError()) {
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+  <p><a [routerLink]="backLink">Voltar</a></p>
+} @else if (isLoading()) {
+  <p class="muted" role="status">Carregando...</p>
+} @else {
+  <form class="card form-grid entity-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (generalError()) {
+      <app-alert class="form-grid__wide" tone="error">{{ generalError() }}</app-alert>
+    }
+
+    @if (isEditing) {
+      <mat-form-field class="form-grid__wide">
+        <mat-label>Centro acadêmico</mat-label>
+        <input matInput disabled [value]="centerName()" />
+        <mat-hint>O CA não pode ser alterado depois do cadastro.</mat-hint>
+      </mat-form-field>
+    } @else {
+      <mat-form-field class="form-grid__wide">
+        <mat-label>Centro acadêmico</mat-label>
+        <mat-select formControlName="centerId" [appFieldErrors]="errors('centerId')">
+          @for (center of centerOptions(); track center.id) {
+            <mat-option [value]="center.id">
+              {{ center.name }} · {{ center.institutionAcronym }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-hint>O CA não pode ser alterado depois do cadastro.</mat-hint>
+
+        @for (error of errors('centerId'); track error) {
+          <mat-error>{{ error }}</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <mat-form-field>
+      <mat-label>Sigla</mat-label>
+      <input
+        matInput
+        formControlName="acronym"
+        maxlength="20"
+        placeholder="ESW"
+        [appFieldErrors]="errors('acronym')"
+      />
+
+      @for (error of errors('acronym'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Nome do curso</mat-label>
+      <input
+        matInput
+        formControlName="description"
+        maxlength="200"
+        placeholder="Engenharia de Software"
+        [appFieldErrors]="errors('description')"
+      />
+
+      @for (error of errors('description'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="form-grid__wide">
+      <mat-label>Turnos</mat-label>
+      <mat-select formControlName="shiftIds" multiple [appFieldErrors]="errors('shiftIds')">
+        @for (shift of shiftOptions(); track shift.id) {
+          <mat-option [value]="shift.id">
+            {{ shift.name }}{{ shift.status === 'INACTIVE' ? ' (inativo)' : '' }}
+          </mat-option>
+        }
+      </mat-select>
+      <mat-hint>Ao menos um. Um turno inativo não pode ser acrescentado.</mat-hint>
+
+      @for (error of errors('shiftIds'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-grid__actions">
+      <a matButton="outlined" [routerLink]="backLink">Cancelar</a>
+
+      <button type="submit" matButton="filled" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Cadastrar curso' }}
+      </button>
+    </div>
+  </form>
+}

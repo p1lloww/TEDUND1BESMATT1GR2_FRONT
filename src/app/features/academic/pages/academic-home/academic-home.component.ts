@@ -13,5 +13,7 @@ export class AcademicHome {
   protected readonly tabs = [
     { path: 'instituicoes', label: 'IES' },
     { path: 'centros', label: 'Centros acadêmicos' },
+    { path: 'cursos', label: 'Cursos' },
+    { path: 'docentes', label: 'Docentes' },
   ];
 }

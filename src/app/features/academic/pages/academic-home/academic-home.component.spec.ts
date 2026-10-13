@@ -19,7 +19,17 @@ describe('AcademicHome', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'),
     );
 
-    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['IES', 'Centros acadêmicos']);
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['/instituicoes', '/centros']);
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'IES',
+      'Centros acadêmicos',
+      'Cursos',
+      'Docentes',
+    ]);
+    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/instituicoes',
+      '/centros',
+      '/cursos',
+      '/docentes',
+    ]);
   });
 });
