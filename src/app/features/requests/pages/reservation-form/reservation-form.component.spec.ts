@@ -13,7 +13,10 @@ import {
 import { ReservationForm } from './reservation-form.component';
 
 describe('ReservationForm', () => {
-  async function setup(id?: string): Promise<{
+  async function setup(
+    id?: string,
+    query: Record<string, string> = {},
+  ): Promise<{
     http: HttpTestingController;
     page: PageDriver<ReservationForm>;
     router: Router;
@@ -26,7 +29,12 @@ describe('ReservationForm', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } },
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap(id ? { id } : {}),
+              queryParamMap: convertToParamMap(query),
+            },
+          },
         },
       ],
     }).compileComponents();
@@ -245,5 +253,40 @@ describe('ReservationForm', () => {
     expect(page.element.querySelector('app-alert')?.textContent).toContain(
       'Só é possível editar ou cancelar uma solicitação Pendente.',
     );
+  });
+
+  const FROM_CATALOG = {
+    spaceId: 'lab-1',
+    usageDate: '2026-10-20',
+    startTime: '08:00',
+    endTime: '10:00',
+  };
+
+  it('should open already filled when coming from the consultation of spaces (RF038)', async () => {
+    const { http, page } = await setup(undefined, FROM_CATALOG);
+
+    http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
+    await page.settle();
+
+    expect(page.fixture.componentInstance['form'].getRawValue()).toEqual(FROM_CATALOG);
+  });
+
+  it('should not choose a space that is not in the catalog', async () => {
+    const { http, page } = await setup(undefined, { ...FROM_CATALOG, spaceId: 'outro' });
+
+    http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
+    await page.settle();
+
+    expect(page.fixture.componentInstance['form'].controls.spaceId.value).toBe('');
+  });
+
+  it('should ignore the query parameters when editing', async () => {
+    const { http, page } = await setup('res-1', { ...FROM_CATALOG, startTime: '14:00' });
+
+    http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
+    http.expectOne('/api/my-requests').flush([myReservation()]);
+    await page.settle();
+
+    expect(page.fixture.componentInstance['form'].controls.startTime.value).toBe('08:00');
   });
 });

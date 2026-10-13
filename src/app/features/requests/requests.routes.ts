@@ -48,6 +48,15 @@ export const REQUESTS_ROUTES: Routes = [
         ],
       },
       {
+        path: 'espacos',
+        canActivate: [roleGuard],
+        data: { roles: ['USER'] },
+        loadComponent: () =>
+          import('./pages/space-catalog/space-catalog.component').then(
+            (component) => component.SpaceCatalogPage,
+          ),
+      },
+      {
         path: 'software',
         canActivate: [roleGuard],
         data: { roles: ['USER'] },

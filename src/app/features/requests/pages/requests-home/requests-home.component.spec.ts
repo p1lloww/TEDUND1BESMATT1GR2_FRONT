@@ -28,12 +28,16 @@ describe('RequestsHome', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('should offer the reservation and software tabs to the user profile', async () => {
+  it('should offer the reservation, software and spaces tabs to the user profile', async () => {
     const element = await render(['USER']);
     const tabs = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
 
-    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Reservas', 'Software']);
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['/reservas', '/software']);
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Reservas', 'Software', 'Espaços']);
+    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/reservas',
+      '/software',
+      '/espacos',
+    ]);
     expect(element.querySelector('app-alert')).toBeNull();
   });
 
