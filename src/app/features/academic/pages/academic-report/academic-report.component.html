@@ -1,0 +1,274 @@
+<app-page-header [title]="texts.title" [description]="texts.description">
+  <button type="button" matButton="outlined" [disabled]="isLoading()" (click)="load()">
+    Atualizar
+  </button>
+  <button
+    type="button"
+    matButton="filled"
+    [disabled]="!issued() || isDownloading()"
+    (click)="download()"
+  >
+    {{ isDownloading() ? 'Baixando...' : 'Baixar PDF' }}
+  </button>
+</app-page-header>
+
+<nav class="report-kinds" aria-label="Relatórios do administrador">
+  <a
+    [matButton]="kind === 'structure' ? 'tonal' : 'text'"
+    routerLink="/academic/relatorios/estrutura"
+    [attr.aria-current]="kind === 'structure' ? 'page' : null"
+  >
+    Estrutura acadêmica
+  </a>
+  <a
+    [matButton]="kind === 'professors' ? 'tonal' : 'text'"
+    routerLink="/academic/relatorios/docentes"
+    [attr.aria-current]="kind === 'professors' ? 'page' : null"
+  >
+    Cadastro docente
+  </a>
+</nav>
+
+@if (error()) {
+  <app-alert tone="error">{{ error() }}</app-alert>
+}
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Emitindo o relatório" />
+}
+
+@if (issued(); as issued) {
+  <dl class="card data-list report-issue">
+    <div>
+      <dt>Emitido por</dt>
+      <dd>
+        @if (issued.issuedBy.name) {
+          {{ issued.issuedBy.name }}
+          <span class="cell-secondary">{{ issued.issuedBy.email }}</span>
+        } @else {
+          {{ issued.issuedBy.email }}
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Emitido em</dt>
+      <dd>{{ issued.issuedAt | date: "dd/MM/yyyy 'às' HH:mm" }}</dd>
+    </div>
+    @if (professors(); as report) {
+      <div>
+        <dt>Docentes cadastrados</dt>
+        <dd>{{ report.totalProfessors }}</dd>
+      </div>
+    }
+  </dl>
+}
+
+@if (structure(); as report) {
+  @for (institution of report.institutions; track institution.id) {
+    <section class="page-section" [attr.aria-labelledby]="'ies-' + institution.id">
+      <div class="page-section__header">
+        <h2 [id]="'ies-' + institution.id">
+          {{ institution.acronym }}
+          <span class="cell-secondary">{{ institution.name }}</span>
+        </h2>
+        <app-status-badge [status]="institution.status">
+          {{ statusLabel(institution.status) }}
+        </app-status-badge>
+      </div>
+
+      <dl class="card data-list">
+        <div>
+          <dt>Reitor</dt>
+          <dd>
+            @if (institution.rectorName) {
+              {{ institution.rectorName }}
+            } @else {
+              <span class="muted">Não informado</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>E-mail</dt>
+          <dd>{{ institution.centralEmail }}</dd>
+        </div>
+        <div>
+          <dt>Telefone</dt>
+          <dd>{{ institution.centralPhone | phonePtBr }}</dd>
+        </div>
+        <div>
+          <dt>Cadastrada em</dt>
+          <dd>{{ institution.registeredAt | datePtBr }}</dd>
+        </div>
+        @for (proRectorate of institution.proRectorates; track proRectorate.id) {
+          <div>
+            <dt>{{ proRectorate.name }}</dt>
+            <dd>
+              @if (proRectorate.proRectorName) {
+                {{ proRectorate.proRectorName }}
+              } @else {
+                <span class="muted">Não informado</span>
+              }
+              @if (proRectorate.status === 'INACTIVE') {
+                <span class="cell-secondary">Pró-reitoria inativa</span>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+
+      @for (center of institution.centers; track center.id) {
+        <article class="card report-center" [attr.aria-labelledby]="'ca-' + center.id">
+          <div class="page-section__header">
+            <h3 [id]="'ca-' + center.id">{{ center.name }}</h3>
+            <app-status-badge [status]="center.status">
+              {{ statusLabel(center.status) }}
+            </app-status-badge>
+          </div>
+
+          <dl class="data-list">
+            <div>
+              <dt>Coordenador</dt>
+              <dd>
+                @if (center.coordinatorName) {
+                  {{ center.coordinatorName }}
+                } @else {
+                  <span class="muted">Não informado</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>E-mail</dt>
+              <dd>{{ center.centralEmail }}</dd>
+            </div>
+            <div>
+              <dt>Telefone</dt>
+              <dd>{{ center.centralPhone | phonePtBr }}</dd>
+            </div>
+            <div>
+              <dt>Cadastrado em</dt>
+              <dd>{{ center.registeredAt | datePtBr }}</dd>
+            </div>
+          </dl>
+
+          @if (center.courses.length) {
+            <div class="table-scroll">
+              <table mat-table [dataSource]="center.courses">
+                <ng-container matColumnDef="course">
+                  <th mat-header-cell *matHeaderCellDef>Curso</th>
+                  <td mat-cell *matCellDef="let course">
+                    {{ course.acronym }}
+                    <span class="cell-secondary">{{ course.description }}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="shifts">
+                  <th mat-header-cell *matHeaderCellDef>Turnos</th>
+                  <td mat-cell *matCellDef="let course">{{ course.shifts.join(', ') }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="coordinator">
+                  <th mat-header-cell *matHeaderCellDef>Coordenador</th>
+                  <td mat-cell *matCellDef="let course">
+                    @if (course.coordinatorName) {
+                      {{ course.coordinatorName }}
+                    } @else {
+                      <span class="muted">Não informado</span>
+                    }
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="registeredAt">
+                  <th mat-header-cell *matHeaderCellDef>Cadastrado em</th>
+                  <td mat-cell *matCellDef="let course">{{ course.registeredAt | datePtBr }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let course">
+                    <app-status-badge [status]="course.status">
+                      {{ statusLabel(course.status) }}
+                    </app-status-badge>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="courseColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: courseColumns"></tr>
+              </table>
+            </div>
+          } @else {
+            <p class="muted">Nenhum curso vinculado.</p>
+          }
+        </article>
+      } @empty {
+        <p class="muted">Nenhum centro acadêmico vinculado.</p>
+      }
+    </section>
+  } @empty {
+    <app-alert tone="info">Nenhuma IES cadastrada.</app-alert>
+  }
+}
+
+@if (professors(); as report) {
+  @for (institution of report.institutions; track institution.id) {
+    <section class="page-section" [attr.aria-labelledby]="'ies-' + institution.id">
+      <h2 [id]="'ies-' + institution.id">
+        {{ institution.acronym }}
+        <span class="cell-secondary">{{ institution.name }}</span>
+      </h2>
+
+      @for (center of institution.centers; track center.id) {
+        <article class="card report-center" [attr.aria-labelledby]="'ca-' + center.id">
+          <div class="page-section__header">
+            <h3 [id]="'ca-' + center.id">{{ center.name }}</h3>
+            <app-status-badge [status]="center.status">
+              {{ statusLabel(center.status) }}
+            </app-status-badge>
+          </div>
+
+          <div class="table-scroll">
+            <table mat-table [dataSource]="center.professors">
+              <ng-container matColumnDef="professor">
+                <th mat-header-cell *matHeaderCellDef>Docente</th>
+                <td mat-cell *matCellDef="let professor">{{ professor.fullName }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="registrationNumber">
+                <th mat-header-cell *matHeaderCellDef>Matrícula</th>
+                <td mat-cell *matCellDef="let professor">{{ professor.registrationNumber }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="contact">
+                <th mat-header-cell *matHeaderCellDef>Contato</th>
+                <td mat-cell *matCellDef="let professor">
+                  {{ professor.email }}
+                  <span class="cell-secondary">{{ professor.phone | phonePtBr }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="registeredAt">
+                <th mat-header-cell *matHeaderCellDef>Cadastrado em</th>
+                <td mat-cell *matCellDef="let professor">
+                  {{ professor.registeredAt | datePtBr }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let professor">
+                  <app-status-badge [status]="professor.status">
+                    {{ statusLabel(professor.status) }}
+                  </app-status-badge>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="professorColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: professorColumns"></tr>
+            </table>
+          </div>
+        </article>
+      }
+    </section>
+  } @empty {
+    <app-alert tone="info">Nenhum docente cadastrado.</app-alert>
+  }
+}
