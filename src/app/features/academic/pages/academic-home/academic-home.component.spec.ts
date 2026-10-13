@@ -11,7 +11,7 @@ describe('AcademicHome', () => {
     }).compileComponents();
   });
 
-  it('should offer one tab for each registry of the module', () => {
+  it('should offer one tab for each registry of the module and one for the reports', () => {
     const fixture = TestBed.createComponent(AcademicHome);
     fixture.detectChanges();
 
@@ -19,7 +19,15 @@ describe('AcademicHome', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'),
     );
 
-    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['IES', 'Centros acadêmicos']);
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['/instituicoes', '/centros']);
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'IES',
+      'Centros acadêmicos',
+      'Relatórios',
+    ]);
+    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/instituicoes',
+      '/centros',
+      '/relatorios',
+    ]);
   });
 });

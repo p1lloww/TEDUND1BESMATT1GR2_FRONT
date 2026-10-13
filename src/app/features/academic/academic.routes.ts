@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 
 import { AcademicHome } from './pages/academic-home/academic-home.component';
 
+const loadReport = () =>
+  import('./pages/academic-report/academic-report.component').then(
+    (component) => component.AcademicReportPage,
+  );
+
 export const ACADEMIC_ROUTES: Routes = [
   {
     path: '',
@@ -64,6 +69,9 @@ export const ACADEMIC_ROUTES: Routes = [
             (component) => component.CenterForm,
           ),
       },
+      { path: 'relatorios', pathMatch: 'full', redirectTo: 'relatorios/estrutura' },
+      { path: 'relatorios/estrutura', data: { report: 'structure' }, loadComponent: loadReport },
+      { path: 'relatorios/docentes', data: { report: 'professors' }, loadComponent: loadReport },
     ],
   },
 ];
