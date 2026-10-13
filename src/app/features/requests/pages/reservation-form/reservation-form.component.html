@@ -26,7 +26,7 @@
       <mat-label>Espaço acadêmico</mat-label>
       <mat-select formControlName="spaceId" [appFieldErrors]="errors('spaceId')">
         @for (space of spaceOptions(); track space.id) {
-          <mat-option [value]="space.id">{{ space.acronym }} · {{ space.name }}</mat-option>
+          <mat-option [value]="space.id">{{ space.label }}</mat-option>
         }
       </mat-select>
 
@@ -37,7 +37,13 @@
 
     <mat-form-field>
       <mat-label>Data de uso</mat-label>
-      <input matInput type="date" formControlName="usageDate" [min]="today" [appFieldErrors]="errors('usageDate')" />
+      <input
+        matInput
+        type="date"
+        formControlName="usageDate"
+        [min]="today"
+        [appFieldErrors]="errors('usageDate')"
+      />
       <mat-hint>Hoje ou uma data futura.</mat-hint>
 
       @for (error of errors('usageDate'); track error) {
@@ -49,7 +55,12 @@
 
     <mat-form-field>
       <mat-label>Hora inicial</mat-label>
-      <input matInput type="time" formControlName="startTime" [appFieldErrors]="errors('startTime')" />
+      <input
+        matInput
+        type="time"
+        formControlName="startTime"
+        [appFieldErrors]="errors('startTime')"
+      />
 
       @for (error of errors('startTime'); track error) {
         <mat-error>{{ error }}</mat-error>

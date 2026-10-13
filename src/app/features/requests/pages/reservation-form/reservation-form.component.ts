@@ -17,7 +17,7 @@ import {
   readApiError,
 } from '../../../../shared/forms/field-messages';
 import { ApiError } from '../../../../shared/models/api-error';
-import { MyReservation, ReservationSpace } from '../../models/reservation';
+import { MyReservation } from '../../models/reservation';
 import { Reservations } from '../../services/reservations.service';
 
 const FIELDS = ['spaceId', 'usageDate', 'startTime', 'endTime'] as const;
@@ -29,6 +29,11 @@ const MESSAGES: Record<Field, Record<string, string>> = {
   startTime: { required: 'Informe a hora inicial.' },
   endTime: { required: 'Informe a hora final.' },
 };
+
+interface SpaceOption {
+  id: string;
+  label: string;
+}
 
 /** Cadastro e edição de reserva (RF039, RF040). Sem `id` na rota é cadastro. */
 @Component({
@@ -66,7 +71,7 @@ export class ReservationForm implements OnInit {
   protected readonly loadError = signal('');
   protected readonly generalError = signal('');
   protected readonly lockedStatus = signal('');
-  protected readonly spaceOptions = signal<ReservationSpace[]>([]);
+  protected readonly spaceOptions = signal<SpaceOption[]>([]);
   private readonly apiError = signal<ApiError | null>(null);
 
   protected readonly form = this.formBuilder.nonNullable.group({
@@ -84,7 +89,10 @@ export class ReservationForm implements OnInit {
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: ({ spaces, requests }) => {
-          const options = [...spaces];
+          const options = spaces.map((space) => ({
+            id: space.id,
+            label: `${space.acronym} · ${space.name}`,
+          }));
 
           if (this.id) {
             const request = requests.find((item) => item.id === this.id);
@@ -136,19 +144,15 @@ export class ReservationForm implements OnInit {
     });
   }
 
-  private fill(request: MyReservation, spaces: ReservationSpace[]): void {
+  private fill(request: MyReservation, spaces: SpaceOption[]): void {
     if (request.status !== 'PENDING') {
       this.lockedStatus.set(request.statusLabel);
       return;
     }
 
+    // O espaço que foi inativado sai da consulta; o back-end é quem o recusa ao salvar.
     if (!spaces.some((space) => space.id === request.spaceId)) {
-      spaces.unshift({
-        id: request.spaceId,
-        acronym: '—',
-        name: 'Espaço indisponível',
-        computerLab: false,
-      });
+      spaces.unshift({ id: request.spaceId, label: 'Espaço indisponível' });
     }
 
     this.form.setValue({

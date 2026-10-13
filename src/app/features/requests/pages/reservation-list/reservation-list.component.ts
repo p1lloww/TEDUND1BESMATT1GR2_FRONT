@@ -1,5 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import {
@@ -59,7 +66,14 @@ export class ReservationList implements OnInit {
   private readonly reservations = inject(Reservations);
   private readonly confirmation = inject(Confirmation);
 
-  protected readonly columns = ['space', 'period', 'requestDate', 'status', 'justification', 'actions'];
+  protected readonly columns = [
+    'space',
+    'period',
+    'requestDate',
+    'status',
+    'justification',
+    'actions',
+  ];
   protected readonly isLoading = signal(true);
   protected readonly actingId = signal('');
   protected readonly error = signal('');
@@ -84,7 +98,8 @@ export class ReservationList implements OnInit {
     this.confirmation
       .confirm({
         title: 'Cancelar a reserva?',
-        message: 'A solicitação deixa de ser analisada e não pode ser reaberta. Para reservar novamente, faça uma nova solicitação.',
+        message:
+          'A solicitação deixa de ser analisada e não pode ser reaberta. Para reservar novamente, faça uma nova solicitação.',
         confirmLabel: 'Cancelar reserva',
       })
       .subscribe((confirmed) => {
@@ -98,7 +113,8 @@ export class ReservationList implements OnInit {
     this.confirmation
       .confirm({
         title: 'Confirmar a liberação?',
-        message: 'A reserva será finalizada e o período voltará a ficar disponível para outras pessoas.',
+        message:
+          'A reserva será finalizada e o período voltará a ficar disponível para outras pessoas.',
         confirmLabel: 'Confirmar liberação',
       })
       .subscribe((confirmed) => {
