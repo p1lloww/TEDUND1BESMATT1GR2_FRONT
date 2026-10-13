@@ -268,3 +268,9 @@ a {
 .entity-form {
   max-width: 48rem;
 }
+
+// Itens afetados pela ação, dentro do diálogo de confirmação.
+.confirmation-dialog__details {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+}

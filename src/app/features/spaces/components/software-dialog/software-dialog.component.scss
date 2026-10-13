@@ -1,0 +1,9 @@
+.software-dialog__content {
+  display: grid;
+  gap: var(--space-4);
+}
+
+mat-form-field:first-of-type {
+  // O rótulo flutuante fica na borda do campo: sem esta folga, o diálogo o corta.
+  margin-top: var(--space-2);
+}

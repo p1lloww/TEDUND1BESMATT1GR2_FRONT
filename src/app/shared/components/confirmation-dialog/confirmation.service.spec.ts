@@ -64,6 +64,20 @@ describe('Confirmation', () => {
     ]);
   });
 
+  it('should list what the action affects below the consequence', async () => {
+    await open({ details: ['20/10/2026, 19:00 às 21:00, Maria Souza'] });
+
+    const items = Array.from(dialog().querySelectorAll('li')).map((item) => item.textContent);
+
+    expect(items).toEqual(['20/10/2026, 19:00 às 21:00, Maria Souza']);
+  });
+
+  it('should not render the list without details', async () => {
+    await open();
+
+    expect(dialog().querySelector('ul')).toBeNull();
+  });
+
   it('should emit true when the person confirms', async () => {
     const results = await open();
 

@@ -1,0 +1,101 @@
+<h2 mat-dialog-title>{{ isEditing ? 'Editar software' : 'Registrar software' }}</h2>
+
+<form
+  [formGroup]="form"
+  (ngSubmit)="submit(subjectInput.value); subjectInput.value = ''"
+  novalidate
+>
+  <mat-dialog-content class="software-dialog__content">
+    @if (generalError()) {
+      <app-alert tone="error">{{ generalError() }}</app-alert>
+    }
+
+    <mat-form-field>
+      <mat-label>Nome do software</mat-label>
+      <input matInput formControlName="name" maxlength="150" [appFieldErrors]="errors('name')" />
+
+      @for (error of errors('name'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>URL de download</mat-label>
+      <input
+        matInput
+        type="url"
+        formControlName="downloadUrl"
+        maxlength="500"
+        placeholder="https://"
+        [appFieldErrors]="errors('downloadUrl')"
+      />
+
+      @for (error of errors('downloadUrl'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Tipo do software</mat-label>
+      <mat-select formControlName="licenseType" [appFieldErrors]="errors('licenseType')">
+        @for (option of licenseOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+
+      @for (error of errors('licenseType'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Objetivo do uso</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="purpose"
+        maxlength="500"
+        [appFieldErrors]="errors('purpose')"
+      ></textarea>
+
+      @for (error of errors('purpose'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Disciplinas que utilizam</mat-label>
+      <mat-chip-grid #subjectGrid aria-label="Disciplinas que utilizam o software">
+        @for (subject of subjects(); track subject) {
+          <mat-chip-row (removed)="removeSubject(subject)">
+            {{ subject }}
+            <button type="button" matChipRemove [attr.aria-label]="'Remover ' + subject">
+              <span aria-hidden="true">×</span>
+            </button>
+          </mat-chip-row>
+        }
+      </mat-chip-grid>
+      <input
+        #subjectInput
+        maxlength="150"
+        placeholder="Nova disciplina"
+        [matChipInputFor]="subjectGrid"
+        [matChipInputSeparatorKeyCodes]="separators"
+        (matChipInputTokenEnd)="addSubject($event)"
+      />
+      <mat-hint>Digite o nome e aperte Enter para acrescentar.</mat-hint>
+    </mat-form-field>
+
+    @for (error of subjectErrors(); track error) {
+      <app-alert tone="error">{{ error }}</app-alert>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" matButton="outlined" [mat-dialog-close]="undefined">Voltar</button>
+
+    <button type="submit" matButton="filled" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'Salvando...' : isEditing ? 'Salvar software' : 'Registrar software' }}
+    </button>
+  </mat-dialog-actions>
+</form>
