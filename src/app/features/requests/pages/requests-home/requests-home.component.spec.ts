@@ -51,14 +51,22 @@ describe('RequestsHome', () => {
     ]);
   });
 
-  it('should offer the report of the academic center to the collaborator profile', async () => {
+  it('should offer the review tabs and the report of the center to the collaborator profile', async () => {
     const links = await tabs(['COLLABORATOR']);
 
-    expect(links.map((tab) => tab.textContent?.trim())).toEqual(['Relatório do CA']);
-    expect(links.map((tab) => tab.getAttribute('href'))).toEqual(['/relatorios/colaborador']);
+    expect(links.map((tab) => tab.textContent?.trim())).toEqual([
+      'Analisar reservas',
+      'Analisar software',
+      'Relatório do CA',
+    ]);
+    expect(links.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/analise-reservas',
+      '/analise-software',
+      '/relatorios/colaborador',
+    ]);
   });
 
-  it('should offer both reports to an account with the two profiles', async () => {
+  it('should offer every tab to an account with the two profiles', async () => {
     const links = await tabs(['USER', 'COLLABORATOR']);
 
     expect(links.map((tab) => tab.textContent?.trim())).toEqual([
@@ -66,6 +74,8 @@ describe('RequestsHome', () => {
       'Software',
       'Espaços',
       'Meu relatório',
+      'Analisar reservas',
+      'Analisar software',
       'Relatório do CA',
     ]);
   });

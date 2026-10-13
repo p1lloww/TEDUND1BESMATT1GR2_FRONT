@@ -43,6 +43,15 @@ export class PagedSearch<T, F extends object> {
     this.load();
   }
 
+  /** Depois que uma linha sai da lista: se era a última da página, volta para a anterior. */
+  reloadAfterRemoval(): void {
+    if (this.page().content.length <= 1 && this.pageIndex > 0) {
+      this.pageIndex--;
+    }
+
+    this.load();
+  }
+
   private load(): void {
     this.pending?.unsubscribe();
     this.isLoading.set(true);

@@ -17,6 +17,8 @@ const TABS: readonly RequestsTab[] = [
   { path: 'software', label: 'Software', roles: ['USER'] },
   { path: 'espacos', label: 'Espaços', roles: ['USER'] },
   { path: 'relatorios/usuario', label: 'Meu relatório', roles: ['USER'] },
+  { path: 'analise-reservas', label: 'Analisar reservas', roles: ['COLLABORATOR'] },
+  { path: 'analise-software', label: 'Analisar software', roles: ['COLLABORATOR'] },
   { path: 'relatorios/colaborador', label: 'Relatório do CA', roles: ['COLLABORATOR'] },
 ];
 

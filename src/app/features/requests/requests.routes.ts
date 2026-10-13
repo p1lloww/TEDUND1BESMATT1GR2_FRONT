@@ -7,8 +7,8 @@ import { RequestsHome } from './pages/requests-home/requests-home.component';
 
 /**
  * Entrada do módulo: quem tem o perfil Usuário vai para as reservas e quem só tem o de
- * Colaborador vai para o relatório do CA; as outras contas ficam na moldura, que avisa que
- * ainda não há telas para elas.
+ * Colaborador vai para a análise das reservas; as outras contas ficam na moldura, que avisa
+ * que não há telas para elas.
  */
 const startAtFirstScreen: CanActivateFn = () => {
   const auth = inject(Auth);
@@ -19,7 +19,7 @@ const startAtFirstScreen: CanActivateFn = () => {
   }
 
   return auth.hasAnyRole(['COLLABORATOR'])
-    ? router.createUrlTree(['/requests/relatorios/colaborador'])
+    ? router.createUrlTree(['/requests/analise-reservas'])
     : true;
 };
 
@@ -107,6 +107,24 @@ export const REQUESTS_ROUTES: Routes = [
               ),
           },
         ],
+      },
+      {
+        path: 'analise-reservas',
+        canActivate: [roleGuard],
+        data: { roles: ['COLLABORATOR'] },
+        loadComponent: () =>
+          import('./pages/reservation-review/reservation-review.component').then(
+            (component) => component.ReservationReview,
+          ),
+      },
+      {
+        path: 'analise-software',
+        canActivate: [roleGuard],
+        data: { roles: ['COLLABORATOR'] },
+        loadComponent: () =>
+          import('./pages/software-review/software-review.component').then(
+            (component) => component.SoftwareReview,
+          ),
       },
       {
         path: 'relatorios',

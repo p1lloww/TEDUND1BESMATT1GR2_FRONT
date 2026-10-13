@@ -1,0 +1,9 @@
+.software-items {
+  margin: 0;
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+
+.software-items li + li {
+  margin-top: var(--space-2);
+}

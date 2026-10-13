@@ -1,0 +1,102 @@
+<app-page-header
+  title="Analisar reservas"
+  description="Solicitações pendentes dos espaços do seu centro acadêmico, da data de uso mais próxima para a mais distante."
+/>
+
+@if (list.error()) {
+  <app-alert tone="error">{{ list.error() }}</app-alert>
+} @else if (error()) {
+  <app-alert tone="error">{{ error() }}</app-alert>
+} @else if (notice()) {
+  <app-alert tone="success">{{ notice() }}</app-alert>
+}
+
+<div class="table-scroll">
+  @if (list.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando as reservas pendentes" />
+  }
+
+  <table mat-table [dataSource]="rows()">
+    <ng-container matColumnDef="requester">
+      <th mat-header-cell *matHeaderCellDef>Solicitante</th>
+      <td mat-cell *matCellDef="let row">
+        {{ row.request.requesterName }}
+        <span class="cell-secondary">{{ row.request.requesterCenterName }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="space">
+      <th mat-header-cell *matHeaderCellDef>Espaço</th>
+      <td mat-cell *matCellDef="let row">
+        @if (row.space; as space) {
+          {{ space.acronym }}
+          <span class="cell-secondary">{{ space.name }}</span>
+        } @else {
+          <span class="muted">Espaço indisponível</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="period">
+      <th mat-header-cell *matHeaderCellDef>Uso</th>
+      <td mat-cell *matCellDef="let row">
+        {{ row.request.usageDate | datePtBr }}
+        <span class="cell-secondary"
+          >{{ row.request.startTime | timePtBr }}–{{ row.request.endTime | timePtBr }}</span
+        >
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="requestDate">
+      <th mat-header-cell *matHeaderCellDef>Solicitada em</th>
+      <td mat-cell *matCellDef="let row">{{ row.request.requestDate | datePtBr }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Ações</span></th>
+      <td mat-cell class="cell-actions" *matCellDef="let row">
+        <button
+          type="button"
+          matButton="outlined"
+          class="button-small"
+          [disabled]="actingId() === row.request.id"
+          [attr.aria-label]="'Aprovar a reserva de ' + row.request.requesterName"
+          (click)="approve(row.request)"
+        >
+          Aprovar
+        </button>
+        <button
+          type="button"
+          matButton
+          class="button-small button-danger"
+          [disabled]="actingId() === row.request.id"
+          [attr.aria-label]="'Reprovar a reserva de ' + row.request.requesterName"
+          (click)="reject(row.request)"
+        >
+          Reprovar
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell table-empty" [attr.colspan]="columns.length">
+        @if (list.isLoading()) {
+          Carregando...
+        } @else {
+          Nenhuma reserva aguardando análise.
+        }
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [length]="list.page().totalElements"
+    [pageIndex]="list.page().page"
+    [pageSize]="list.page().size"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="list.goTo($event)"
+  />
+</div>
