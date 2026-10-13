@@ -28,17 +28,47 @@ describe('RequestsHome', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('should offer the reservation and software tabs to the user profile', async () => {
-    const element = await render(['USER']);
-    const tabs = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
+  async function tabs(roles: AuthRole[]): Promise<HTMLAnchorElement[]> {
+    const element = await render(roles);
 
-    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Reservas', 'Software']);
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['/reservas', '/software']);
-    expect(element.querySelector('app-alert')).toBeNull();
+    return Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
+  }
+
+  it('should offer the reservation, software and report tabs to the user profile', async () => {
+    const links = await tabs(['USER']);
+
+    expect(links.map((tab) => tab.textContent?.trim())).toEqual([
+      'Reservas',
+      'Software',
+      'Meu relatório',
+    ]);
+    expect(links.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/reservas',
+      '/software',
+      '/relatorios/usuario',
+    ]);
   });
 
-  it('should tell an account without the user profile that it has no screens yet', async () => {
-    const element = await render(['COLLABORATOR']);
+  it('should offer the report of the academic center to the collaborator profile', async () => {
+    const links = await tabs(['COLLABORATOR']);
+
+    expect(links.map((tab) => tab.textContent?.trim())).toEqual(['Relatório do CA']);
+    expect(links.map((tab) => tab.getAttribute('href'))).toEqual(['/relatorios/colaborador']);
+  });
+
+  it('should offer both reports to an account with the two profiles', async () => {
+    const links = await tabs(['USER', 'COLLABORATOR']);
+
+    expect(links.map((tab) => tab.textContent?.trim())).toEqual([
+      'Reservas',
+      'Software',
+      'Meu relatório',
+      'Relatório do CA',
+    ]);
+  });
+
+  it('should tell an account without a profile of the module that it has no screens yet', async () => {
+    const element = await render(['ADMIN']);
 
     expect(element.querySelector('a[mat-tab-link]')).toBeNull();
     expect(element.querySelector('app-alert')?.textContent).toContain(

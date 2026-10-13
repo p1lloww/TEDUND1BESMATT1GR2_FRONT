@@ -6,18 +6,34 @@ import { Auth } from '../../core/auth/services/auth.service';
 import { RequestsHome } from './pages/requests-home/requests-home.component';
 
 /**
- * Entrada do módulo: quem tem o perfil Usuário vai para as reservas; as outras
- * contas ficam na moldura, que avisa que ainda não há telas para elas.
+ * Entrada do módulo: quem tem o perfil Usuário vai para as reservas e quem só tem o de
+ * Colaborador vai para o relatório do CA; as outras contas ficam na moldura, que avisa que
+ * ainda não há telas para elas.
  */
-const startAtReservations: CanActivateFn = () =>
-  inject(Auth).hasAnyRole(['USER']) ? inject(Router).createUrlTree(['/requests/reservas']) : true;
+const startAtFirstScreen: CanActivateFn = () => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+
+  if (auth.hasAnyRole(['USER'])) {
+    return router.createUrlTree(['/requests/reservas']);
+  }
+
+  return auth.hasAnyRole(['COLLABORATOR'])
+    ? router.createUrlTree(['/requests/relatorios/colaborador'])
+    : true;
+};
+
+const loadReport = () =>
+  import('./pages/request-report/request-report.component').then(
+    (component) => component.RequestReportPage,
+  );
 
 export const REQUESTS_ROUTES: Routes = [
   {
     path: '',
     component: RequestsHome,
     children: [
-      { path: '', pathMatch: 'full', canActivate: [startAtReservations], children: [] },
+      { path: '', pathMatch: 'full', canActivate: [startAtFirstScreen], children: [] },
       {
         path: 'reservas',
         canActivate: [roleGuard],
@@ -80,6 +96,23 @@ export const REQUESTS_ROUTES: Routes = [
               import('./pages/software-request-form/software-request-form.component').then(
                 (component) => component.SoftwareRequestForm,
               ),
+          },
+        ],
+      },
+      {
+        path: 'relatorios',
+        children: [
+          {
+            path: 'usuario',
+            canActivate: [roleGuard],
+            data: { roles: ['USER'], audience: 'USER' },
+            loadComponent: loadReport,
+          },
+          {
+            path: 'colaborador',
+            canActivate: [roleGuard],
+            data: { roles: ['COLLABORATOR'], audience: 'COLLABORATOR' },
+            loadComponent: loadReport,
           },
         ],
       },
