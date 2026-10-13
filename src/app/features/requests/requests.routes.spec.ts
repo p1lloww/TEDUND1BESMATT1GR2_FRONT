@@ -36,8 +36,30 @@ describe('REQUESTS_ROUTES', () => {
     expect(await open(['USER'], '/requests')).toBe('/requests/reservas');
   });
 
-  it('should keep an account without the user profile at the entry of the module', async () => {
-    expect(await open(['COLLABORATOR'], '/requests')).toBe('/requests');
+  it('should take an account with only the collaborator profile to the reservation review', async () => {
+    expect(await open(['COLLABORATOR'], '/requests')).toBe('/requests/analise-reservas');
+  });
+
+  it('should take an account with both profiles to its own reservations', async () => {
+    expect(await open(['USER', 'COLLABORATOR'], '/requests')).toBe('/requests/reservas');
+  });
+
+  it('should open the software review to the collaborator profile', async () => {
+    expect(await open(['COLLABORATOR'], '/requests/analise-software')).toBe(
+      '/requests/analise-software',
+    );
+  });
+
+  it('should refuse the review screens to an account without the collaborator profile', async () => {
+    expect(await open(['USER'], '/requests/analise-reservas')).toBe('/access-denied');
+  });
+
+  it('should refuse the software review to an account without the collaborator profile', async () => {
+    expect(await open(['USER'], '/requests/analise-software')).toBe('/access-denied');
+  });
+
+  it('should keep an account without any profile of the module at its entry', async () => {
+    expect(await open(['ADMIN'], '/requests')).toBe('/requests');
   });
 
   it('should refuse the software screens to an account without the user profile', async () => {

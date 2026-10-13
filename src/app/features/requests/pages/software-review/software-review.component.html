@@ -1,0 +1,213 @@
+<app-page-header
+  title="Analisar software"
+  description="Solicitações de instalação de software dos laboratórios do seu centro acadêmico."
+/>
+
+@if (error()) {
+  <app-alert tone="error">{{ error() }}</app-alert>
+} @else if (notice()) {
+  <app-alert tone="success">{{ notice() }}</app-alert>
+}
+
+<ng-template #items let-request>
+  <ul class="software-items">
+    @for (item of request.items; track item.id) {
+      <li>
+        {{ item.softwareName }} ({{ licenseLabel(item.licenseType) }})
+        <span class="cell-secondary">{{ item.purpose }}</span>
+        <a
+          class="cell-secondary"
+          target="_blank"
+          rel="noopener noreferrer"
+          [href]="item.downloadUrl"
+        >
+          Download
+        </a>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #lab let-request>
+  @if (labOf(request); as lab) {
+    {{ lab.acronym }}
+    <span class="cell-secondary">{{ lab.name }}</span>
+  } @else {
+    <span class="muted">Laboratório indisponível</span>
+  }
+</ng-template>
+
+<section class="page-section" aria-labelledby="pending-software">
+  <h2 id="pending-software">Pendentes</h2>
+
+  @if (pending.error()) {
+    <app-alert tone="error">{{ pending.error() }}</app-alert>
+  }
+
+  <div class="table-scroll">
+    @if (pending.isLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando as solicitações pendentes" />
+    }
+
+    <table mat-table [dataSource]="pending.page().content">
+      <ng-container matColumnDef="requester">
+        <th mat-header-cell *matHeaderCellDef>Solicitante</th>
+        <td mat-cell *matCellDef="let request">
+          {{ request.requesterName }}
+          <span class="cell-secondary">{{ request.requesterCenterName }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="lab">
+        <th mat-header-cell *matHeaderCellDef>Laboratório</th>
+        <td mat-cell *matCellDef="let request">
+          <ng-container *ngTemplateOutlet="lab; context: { $implicit: request }" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="requestDate">
+        <th mat-header-cell *matHeaderCellDef>Solicitada em</th>
+        <td mat-cell *matCellDef="let request">{{ request.requestDate | datePtBr }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="items">
+        <th mat-header-cell *matHeaderCellDef>Softwares</th>
+        <td mat-cell *matCellDef="let request">
+          <ng-container *ngTemplateOutlet="items; context: { $implicit: request }" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Ações</span></th>
+        <td mat-cell class="cell-actions" *matCellDef="let request">
+          <button
+            type="button"
+            matButton="outlined"
+            class="button-small"
+            [disabled]="actingId() === request.id"
+            [attr.aria-label]="'Aprovar a solicitação de ' + request.requesterName"
+            (click)="approve(request)"
+          >
+            Aprovar
+          </button>
+          <button
+            type="button"
+            matButton
+            class="button-small button-danger"
+            [disabled]="actingId() === request.id"
+            [attr.aria-label]="'Reprovar a solicitação de ' + request.requesterName"
+            (click)="reject(request)"
+          >
+            Reprovar
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+      <tr class="mat-mdc-row" *matNoDataRow>
+        <td class="mat-mdc-cell table-empty" [attr.colspan]="columns.length">
+          @if (pending.isLoading()) {
+            Carregando...
+          } @else {
+            Nenhuma solicitação aguardando análise.
+          }
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      aria-label="Páginas das solicitações pendentes"
+      [length]="pending.page().totalElements"
+      [pageIndex]="pending.page().page"
+      [pageSize]="pending.page().size"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="pending.goTo($event)"
+    />
+  </div>
+</section>
+
+<section class="page-section" aria-labelledby="approved-software">
+  <h2 id="approved-software">Aguardando instalação</h2>
+
+  @if (approved.error()) {
+    <app-alert tone="error">{{ approved.error() }}</app-alert>
+  }
+
+  <div class="table-scroll">
+    @if (approved.isLoading()) {
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Carregando as solicitações que aguardam instalação"
+      />
+    }
+
+    <table mat-table [dataSource]="approved.page().content">
+      <ng-container matColumnDef="requester">
+        <th mat-header-cell *matHeaderCellDef>Solicitante</th>
+        <td mat-cell *matCellDef="let request">
+          {{ request.requesterName }}
+          <span class="cell-secondary">{{ request.requesterCenterName }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="lab">
+        <th mat-header-cell *matHeaderCellDef>Laboratório</th>
+        <td mat-cell *matCellDef="let request">
+          <ng-container *ngTemplateOutlet="lab; context: { $implicit: request }" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="requestDate">
+        <th mat-header-cell *matHeaderCellDef>Solicitada em</th>
+        <td mat-cell *matCellDef="let request">{{ request.requestDate | datePtBr }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="items">
+        <th mat-header-cell *matHeaderCellDef>Softwares</th>
+        <td mat-cell *matCellDef="let request">
+          <ng-container *ngTemplateOutlet="items; context: { $implicit: request }" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Ações</span></th>
+        <td mat-cell class="cell-actions" *matCellDef="let request">
+          <button
+            type="button"
+            matButton="outlined"
+            class="button-small"
+            [disabled]="actingId() === request.id"
+            [attr.aria-label]="'Concluir a instalação da solicitação de ' + request.requesterName"
+            (click)="install(request)"
+          >
+            Concluir instalação
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+      <tr class="mat-mdc-row" *matNoDataRow>
+        <td class="mat-mdc-cell table-empty" [attr.colspan]="columns.length">
+          @if (approved.isLoading()) {
+            Carregando...
+          } @else {
+            Nenhuma solicitação aguardando instalação.
+          }
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      aria-label="Páginas das solicitações que aguardam instalação"
+      [length]="approved.page().totalElements"
+      [pageIndex]="approved.page().page"
+      [pageSize]="approved.page().size"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="approved.goTo($event)"
+    />
+  </div>
+</section>

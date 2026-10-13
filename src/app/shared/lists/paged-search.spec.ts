@@ -102,4 +102,22 @@ describe('PagedSearch', () => {
 
     expect(search.error()).toBe('');
   });
+
+  it('should go back one page when the last row of a page is removed', () => {
+    search.goTo(pageEvent(1, 20));
+    calls[0].answer.next(pageOf(['última'], 1, 20, 21));
+
+    search.reloadAfterRemoval();
+
+    expect(calls[1]).toMatchObject({ page: 0, size: 20 });
+  });
+
+  it('should stay on the page when other rows remain after a removal', () => {
+    search.goTo(pageEvent(1, 20));
+    calls[0].answer.next(pageOf(['a', 'b'], 1, 20, 22));
+
+    search.reloadAfterRemoval();
+
+    expect(calls[1]).toMatchObject({ page: 1, size: 20 });
+  });
 });

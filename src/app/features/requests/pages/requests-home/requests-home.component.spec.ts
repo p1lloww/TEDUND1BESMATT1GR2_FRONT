@@ -37,8 +37,35 @@ describe('RequestsHome', () => {
     expect(element.querySelector('app-alert')).toBeNull();
   });
 
-  it('should tell an account without the user profile that it has no screens yet', async () => {
+  it('should offer the review tabs to the collaborator profile', async () => {
     const element = await render(['COLLABORATOR']);
+    const tabs = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
+
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'Analisar reservas',
+      'Analisar software',
+    ]);
+    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/analise-reservas',
+      '/analise-software',
+    ]);
+    expect(element.querySelector('app-alert')).toBeNull();
+  });
+
+  it('should offer the four tabs to an account with both profiles', async () => {
+    const element = await render(['USER', 'COLLABORATOR']);
+    const tabs = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
+
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'Reservas',
+      'Software',
+      'Analisar reservas',
+      'Analisar software',
+    ]);
+  });
+
+  it('should tell an account without a profile of the module that it has no screens', async () => {
+    const element = await render(['ADMIN']);
 
     expect(element.querySelector('a[mat-tab-link]')).toBeNull();
     expect(element.querySelector('app-alert')?.textContent).toContain(
