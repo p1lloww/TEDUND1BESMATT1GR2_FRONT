@@ -1,0 +1,172 @@
+<app-page-header
+  title="Espaços acadêmicos"
+  description="Veja os espaços ativos da sua IES, com recursos e períodos já reservados. Informe a data e a faixa de horário para saber quais estão disponíveis."
+/>
+
+<form class="filters" [formGroup]="form" (ngSubmit)="search()" novalidate>
+  <mat-form-field>
+    <mat-label>Data</mat-label>
+    <input matInput type="date" formControlName="date" [appFieldErrors]="errors('date')" />
+
+    @for (error of errors('date'); track error) {
+      <mat-error>{{ error }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Hora inicial</mat-label>
+    <input
+      matInput
+      type="time"
+      formControlName="startTime"
+      [appFieldErrors]="errors('startTime')"
+    />
+
+    @for (error of errors('startTime'); track error) {
+      <mat-error>{{ error }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Hora final</mat-label>
+    <input matInput type="time" formControlName="endTime" [appFieldErrors]="errors('endTime')" />
+
+    @for (error of errors('endTime'); track error) {
+      <mat-error>{{ error }}</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="filters__actions">
+    <button type="submit" matButton="filled" [disabled]="isLoading()">Consultar</button>
+    <button type="button" matButton [disabled]="isLoading()" (click)="clear()">Limpar</button>
+  </div>
+</form>
+
+@if (error()) {
+  <app-alert tone="error">{{ error() }}</app-alert>
+}
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Consultando os espaços" />
+}
+
+@if (result(); as result) {
+  <p class="catalog__summary" role="status">
+    Disponibilidade em {{ result.query.date | datePtBr }}, das
+    {{ result.query.startTime | timePtBr }} às {{ result.query.endTime | timePtBr }}.
+  </p>
+}
+
+@if (spaces().length) {
+  <ul class="catalog">
+    @for (space of spaces(); track space.id) {
+      <li class="card catalog__space">
+        <div class="catalog__header">
+          <h2>
+            {{ space.acronym }}
+            <span class="cell-secondary">{{ space.name }}</span>
+          </h2>
+
+          @if (result(); as result) {
+            @if (result.bySpace.get(space.id)) {
+              <app-status-badge status="AVAILABLE">Disponível</app-status-badge>
+            } @else {
+              <app-status-badge status="UNAVAILABLE">Indisponível</app-status-badge>
+            }
+          }
+        </div>
+
+        <dl class="data-list">
+          <div>
+            <dt>Tipo</dt>
+            <dd>{{ spaceTypeLabel(space.type) }}</dd>
+          </div>
+          <div>
+            <dt>Capacidade</dt>
+            <dd>{{ space.capacity }} pessoas</dd>
+          </div>
+          <div>
+            <dt>Localização</dt>
+            <dd>{{ space.location }}</dd>
+          </div>
+          @if (space.computerLab) {
+            <div>
+              <dt>Tipo de computador</dt>
+              <dd>{{ space.computerTypeName }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (space.description) {
+          <p class="catalog__description">{{ space.description }}</p>
+        }
+
+        @if (space.computerLab) {
+          <section [attr.aria-label]="'Softwares instalados em ' + space.acronym">
+            <h3>Softwares instalados</h3>
+
+            @if (space.softwares.length) {
+              <ul class="catalog__list">
+                @for (software of space.softwares; track software.id) {
+                  <li>
+                    <a target="_blank" rel="noopener noreferrer" [href]="software.downloadUrl">{{
+                      software.name
+                    }}</a>
+                    · {{ licenseTypeLabel(software.licenseType) }}
+                    <span class="cell-secondary">
+                      {{ software.purpose }}
+                      @if (software.subjects.length) {
+                        · Disciplinas: {{ software.subjects.join(', ') }}
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">Nenhum software registrado.</p>
+            }
+          </section>
+        }
+
+        <section [attr.aria-label]="'Períodos reservados de ' + space.acronym">
+          <h3>
+            @if (result(); as result) {
+              Períodos reservados em {{ result.query.date | datePtBr }}
+            } @else {
+              Períodos reservados de hoje em diante
+            }
+          </h3>
+
+          @if (space.reservedPeriods.length) {
+            <ul class="catalog__list">
+              @for (period of space.reservedPeriods; track $index) {
+                <li>
+                  {{ period.usageDate | datePtBr }}, {{ period.startTime | timePtBr }}–{{
+                    period.endTime | timePtBr
+                  }}
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Nenhum período reservado.</p>
+          }
+        </section>
+
+        @if (!result() || result()?.bySpace?.get(space.id)) {
+          <div class="catalog__actions">
+            <a
+              matButton="outlined"
+              routerLink="/requests/reservas/nova"
+              [queryParams]="reservationParams(space)"
+              [attr.aria-label]="'Solicitar reserva de ' + space.acronym"
+            >
+              Solicitar reserva
+            </a>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else if (!isLoading() && !error()) {
+  <app-alert tone="info">Não há espaço acadêmico ativo na sua IES.</app-alert>
+}

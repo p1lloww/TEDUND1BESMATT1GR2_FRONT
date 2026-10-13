@@ -23,6 +23,11 @@ const startAtFirstScreen: CanActivateFn = () => {
     : true;
 };
 
+const loadReport = () =>
+  import('./pages/request-report/request-report.component').then(
+    (component) => component.RequestReportPage,
+  );
+
 export const REQUESTS_ROUTES: Routes = [
   {
     path: '',
@@ -57,6 +62,15 @@ export const REQUESTS_ROUTES: Routes = [
               ),
           },
         ],
+      },
+      {
+        path: 'espacos',
+        canActivate: [roleGuard],
+        data: { roles: ['USER'] },
+        loadComponent: () =>
+          import('./pages/space-catalog/space-catalog.component').then(
+            (component) => component.SpaceCatalogPage,
+          ),
       },
       {
         path: 'software',
@@ -111,6 +125,23 @@ export const REQUESTS_ROUTES: Routes = [
           import('./pages/software-review/software-review.component').then(
             (component) => component.SoftwareReview,
           ),
+      },
+      {
+        path: 'relatorios',
+        children: [
+          {
+            path: 'usuario',
+            canActivate: [roleGuard],
+            data: { roles: ['USER'], audience: 'USER' },
+            loadComponent: loadReport,
+          },
+          {
+            path: 'colaborador',
+            canActivate: [roleGuard],
+            data: { roles: ['COLLABORATOR'], audience: 'COLLABORATOR' },
+            loadComponent: loadReport,
+          },
+        ],
       },
     ],
   },

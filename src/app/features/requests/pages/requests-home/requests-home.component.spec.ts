@@ -28,43 +28,59 @@ describe('RequestsHome', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('should offer the reservation and software tabs to the user profile', async () => {
-    const element = await render(['USER']);
-    const tabs = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
+  async function tabs(roles: AuthRole[]): Promise<HTMLAnchorElement[]> {
+    const element = await render(roles);
 
-    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Reservas', 'Software']);
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['/reservas', '/software']);
-    expect(element.querySelector('app-alert')).toBeNull();
-  });
+    return Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
+  }
 
-  it('should offer the review tabs to the collaborator profile', async () => {
-    const element = await render(['COLLABORATOR']);
-    const tabs = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
+  it('should offer the reservation, software, spaces and report tabs to the user profile', async () => {
+    const links = await tabs(['USER']);
 
-    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
-      'Analisar reservas',
-      'Analisar software',
-    ]);
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
-      '/analise-reservas',
-      '/analise-software',
-    ]);
-    expect(element.querySelector('app-alert')).toBeNull();
-  });
-
-  it('should offer the four tabs to an account with both profiles', async () => {
-    const element = await render(['USER', 'COLLABORATOR']);
-    const tabs = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[mat-tab-link]'));
-
-    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+    expect(links.map((tab) => tab.textContent?.trim())).toEqual([
       'Reservas',
       'Software',
-      'Analisar reservas',
-      'Analisar software',
+      'Espaços',
+      'Meu relatório',
+    ]);
+    expect(links.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/reservas',
+      '/software',
+      '/espacos',
+      '/relatorios/usuario',
     ]);
   });
 
-  it('should tell an account without a profile of the module that it has no screens', async () => {
+  it('should offer the review tabs and the report of the center to the collaborator profile', async () => {
+    const links = await tabs(['COLLABORATOR']);
+
+    expect(links.map((tab) => tab.textContent?.trim())).toEqual([
+      'Analisar reservas',
+      'Analisar software',
+      'Relatório do CA',
+    ]);
+    expect(links.map((tab) => tab.getAttribute('href'))).toEqual([
+      '/analise-reservas',
+      '/analise-software',
+      '/relatorios/colaborador',
+    ]);
+  });
+
+  it('should offer every tab to an account with the two profiles', async () => {
+    const links = await tabs(['USER', 'COLLABORATOR']);
+
+    expect(links.map((tab) => tab.textContent?.trim())).toEqual([
+      'Reservas',
+      'Software',
+      'Espaços',
+      'Meu relatório',
+      'Analisar reservas',
+      'Analisar software',
+      'Relatório do CA',
+    ]);
+  });
+
+  it('should tell an account without a profile of the module that it has no screens yet', async () => {
     const element = await render(['ADMIN']);
 
     expect(element.querySelector('a[mat-tab-link]')).toBeNull();

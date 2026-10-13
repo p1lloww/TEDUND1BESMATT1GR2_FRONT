@@ -76,4 +76,21 @@ describe('Api', () => {
     expect(request.request.params.get('page')).toBe('0');
     request.flush([]);
   });
+
+  it('should ask for a file as a blob, with the filters as query parameters', () => {
+    let file: Blob | undefined;
+    service
+      .getBlob('/request-reports/user.pdf', { from: '2026-10-01', to: '2026-10-13' })
+      .subscribe((blob) => (file = blob));
+
+    const request = httpTesting.expectOne(
+      (candidate) => candidate.url === `${environment.apiUrl}/request-reports/user.pdf`,
+    );
+
+    expect(request.request.responseType).toBe('blob');
+    expect(request.request.params.get('from')).toBe('2026-10-01');
+    expect(request.request.params.get('to')).toBe('2026-10-13');
+    request.flush(new Blob(['%PDF']));
+    expect(file?.size).toBe(4);
+  });
 });

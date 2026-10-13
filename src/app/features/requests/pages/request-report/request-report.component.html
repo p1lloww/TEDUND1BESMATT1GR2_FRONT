@@ -1,0 +1,250 @@
+<app-page-header [title]="texts.title" [description]="texts.description">
+  <button
+    type="button"
+    matButton="filled"
+    [disabled]="!report() || isDownloading()"
+    (click)="download()"
+  >
+    {{ isDownloading() ? 'Baixando...' : 'Baixar PDF' }}
+  </button>
+</app-page-header>
+
+<form class="filters" [formGroup]="period" (ngSubmit)="generate()" novalidate>
+  <mat-form-field>
+    <mat-label>De</mat-label>
+    <input
+      matInput
+      formControlName="from"
+      placeholder="dd/mm/aaaa"
+      [matDatepicker]="fromPicker"
+      [appFieldErrors]="dateErrors('from')"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+    <mat-datepicker #fromPicker />
+
+    @for (error of dateErrors('from'); track error) {
+      <mat-error>{{ error }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Até</mat-label>
+    <input
+      matInput
+      formControlName="to"
+      placeholder="dd/mm/aaaa"
+      [matDatepicker]="toPicker"
+      [appFieldErrors]="dateErrors('to')"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
+    <mat-datepicker #toPicker />
+
+    @for (error of dateErrors('to'); track error) {
+      <mat-error>{{ error }}</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="filters__actions">
+    <button type="submit" matButton="outlined" [disabled]="isLoading()">Gerar relatório</button>
+  </div>
+</form>
+
+@if (error()) {
+  <app-alert tone="error">{{ error() }}</app-alert>
+}
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Gerando o relatório" />
+}
+
+@if (report(); as report) {
+  <dl class="card data-list">
+    <div>
+      <dt>Período</dt>
+      <dd>{{ report.from | datePtBr }} a {{ report.to | datePtBr }}</dd>
+    </div>
+    <div>
+      <dt>Emitido por</dt>
+      <dd>{{ report.professorName }}</dd>
+    </div>
+    @if (report.academicCenterName) {
+      <div>
+        <dt>Centro acadêmico</dt>
+        <dd>{{ report.academicCenterName }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (audience === 'COLLABORATOR') {
+    <section class="page-section" aria-labelledby="report-spaces">
+      <h2 id="report-spaces">Espaços acadêmicos</h2>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="report.spaces">
+          <ng-container matColumnDef="space">
+            <th mat-header-cell *matHeaderCellDef>Espaço</th>
+            <td mat-cell *matCellDef="let space">
+              {{ space.acronym }}
+              <span class="cell-secondary">{{ space.name }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Tipo</th>
+            <td mat-cell *matCellDef="let space">{{ spaceTypeLabel(space.type) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Descrição</th>
+            <td mat-cell *matCellDef="let space">
+              @if (space.description) {
+                {{ space.description }}
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="capacity">
+            <th mat-header-cell *matHeaderCellDef>Capacidade</th>
+            <td mat-cell *matCellDef="let space">{{ space.capacity }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="location">
+            <th mat-header-cell *matHeaderCellDef>Localização</th>
+            <td mat-cell *matCellDef="let space">{{ space.location }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="registeredAt">
+            <th mat-header-cell *matHeaderCellDef>Cadastrado em</th>
+            <td mat-cell *matCellDef="let space">{{ space.registeredAt | datePtBr }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let space">
+              <app-status-badge [status]="space.status">{{ space.statusLabel }}</app-status-badge>
+              @if (space.inactivationReason) {
+                <span class="cell-secondary">Motivo: {{ space.inactivationReason }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="spaceColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: spaceColumns"></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell table-empty" [attr.colspan]="spaceColumns.length">
+              Seu centro acadêmico ainda não tem espaços cadastrados.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  }
+
+  <section class="page-section" aria-labelledby="report-requests">
+    <h2 id="report-requests">Solicitações</h2>
+
+    <div class="table-scroll">
+      <table mat-table class="report-requests" [dataSource]="report.requests">
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let request">
+            {{ request.type === 'RESERVATION' ? 'Reserva' : 'Software' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="space">
+          <th mat-header-cell *matHeaderCellDef>Espaço</th>
+          <td mat-cell *matCellDef="let request">
+            @if (request.spaceAcronym) {
+              {{ request.spaceAcronym }}
+              <span class="cell-secondary">{{ request.spaceName }}</span>
+            } @else {
+              <span class="muted">Espaço indisponível</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="requester">
+          <th mat-header-cell *matHeaderCellDef>Solicitante</th>
+          <td mat-cell *matCellDef="let request">
+            @if (request.requesterName) {
+              {{ request.requesterName }}
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="requestDate">
+          <th mat-header-cell *matHeaderCellDef>Solicitada em</th>
+          <td mat-cell *matCellDef="let request">{{ request.requestDate | datePtBr }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="details">
+          <th mat-header-cell *matHeaderCellDef>Uso ou softwares</th>
+          <td mat-cell *matCellDef="let request">
+            @if (request.type === 'RESERVATION') {
+              {{ request.usageDate | datePtBr }}
+              <span class="cell-secondary">
+                {{ request.startTime | timePtBr }} às {{ request.endTime | timePtBr }}
+              </span>
+            } @else {
+              <ul class="report-software">
+                @for (item of request.softwareItems ?? []; track $index) {
+                  <li>
+                    {{ item.softwareName }} ({{ licenseTypeLabel(item.licenseType) }})
+                    <span class="cell-secondary">{{ item.purpose }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let request">
+            <app-status-badge [status]="request.status">{{ request.statusLabel }}</app-status-badge>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="justification">
+          <th mat-header-cell *matHeaderCellDef>Justificativa</th>
+          <td mat-cell *matCellDef="let request">
+            @if (request.justification) {
+              {{ request.justification }}
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="review">
+          <th mat-header-cell *matHeaderCellDef>Analisada por</th>
+          <td mat-cell *matCellDef="let request">
+            @if (request.reviewerName) {
+              {{ request.reviewerName }}
+              <span class="cell-secondary">{{
+                request.reviewedAt | date: 'dd/MM/yyyy HH:mm'
+              }}</span>
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="texts.requestColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: texts.requestColumns"></tr>
+
+        <tr class="mat-mdc-row" *matNoDataRow>
+          <td class="mat-mdc-cell table-empty" [attr.colspan]="texts.requestColumns.length">
+            {{ texts.empty }}
+          </td>
+        </tr>
+      </table>
+    </div>
+  </section>
+}
