@@ -69,7 +69,7 @@ export class ProfessorDetailsPage implements OnInit {
   private readonly prompt = inject(Prompt);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
-  protected readonly historyColumns = ['status', 'reason', 'changedAt'];
+  protected readonly historyColumns = ['status', 'reason', 'changedBy', 'changedAt'];
   protected readonly roleOptions = ROLE_OPTIONS;
   protected readonly statusLabel = registrationStatusLabel;
 
@@ -84,11 +84,15 @@ export class ProfessorDetailsPage implements OnInit {
   protected readonly accountWarning = signal('');
   protected readonly isAccountBusy = signal(false);
 
+  /** Login do administrador responsável por cada registro do histórico, pelo id da conta (RF018). */
+  protected readonly responsibles = signal<Record<string, string>>({});
+
   ngOnInit(): void {
     this.professors.get(this.id).subscribe({
       next: (professor) => {
         this.professor.set(professor);
         this.loadAccount(professor);
+        this.loadResponsibles(professor);
       },
       error: (error: HttpErrorResponse) =>
         this.loadError.set(
@@ -119,6 +123,7 @@ export class ProfessorDetailsPage implements OnInit {
           this.notice.set('Docente inativado.');
           this.professor.set(saved);
           this.loadAccount(saved);
+          this.loadResponsibles(saved);
         }
       });
   }
@@ -220,6 +225,27 @@ export class ProfessorDetailsPage implements OnInit {
           ),
         ),
     });
+  }
+
+  /**
+   * O histórico traz só o id da conta de quem fez o registro: busca o login de cada uma, uma vez.
+   * Se a busca falhar, a coluna fica sem o responsável.
+   */
+  private loadResponsibles(professor: Professor): void {
+    const known = this.responsibles();
+    const ids = new Set(
+      professor.statusHistory
+        .map((entry) => entry.changedByAccountId)
+        .filter((id): id is string => id !== null && !(id in known)),
+    );
+
+    for (const id of ids) {
+      this.accounts.get(id).subscribe({
+        next: (account) =>
+          this.responsibles.update((logins) => ({ ...logins, [id]: account.login })),
+        error: () => undefined,
+      });
+    }
   }
 
   private clearAccountMessages(): void {

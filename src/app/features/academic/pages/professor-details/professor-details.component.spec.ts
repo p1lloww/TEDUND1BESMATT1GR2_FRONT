@@ -98,6 +98,8 @@ describe('ProfessorDetailsPage', () => {
         ],
       }),
     );
+    http.expectOne('/api/accounts/admin').flush(account({ id: 'admin', login: 'admin@ucsal.br' }));
+    await page.settle();
 
     expect(page.element.querySelector('h1')?.textContent).toContain('Ana Souza');
     expect(page.text).toContain('M-100');
@@ -108,6 +110,63 @@ describe('ProfessorDetailsPage', () => {
     expect(page.text).toContain('Liberado');
     expect(page.text).toContain('Convite pendente');
     expect(page.rows()[0]).toContain('Ativo');
+  });
+
+  it('should show the administrator responsible for each history entry (RF018)', async () => {
+    await load(
+      professor({
+        statusHistory: [
+          {
+            id: 'h-2',
+            status: 'INACTIVE',
+            reason: 'Aposentadoria',
+            changedAt: '2026-10-12T12:00:00Z',
+            changedByAccountId: 'admin',
+          },
+          {
+            id: 'h-1',
+            status: 'ACTIVE',
+            reason: null,
+            changedAt: '2026-10-06T12:00:00Z',
+            changedByAccountId: 'admin',
+          },
+        ],
+      }),
+    );
+
+    // Uma busca só por conta, mesmo com dois registros do mesmo administrador.
+    http.expectOne('/api/accounts/admin').flush(account({ id: 'admin', login: 'admin@ucsal.br' }));
+    await page.settle();
+
+    expect(page.rows()[0]).toContain('admin@ucsal.br');
+    expect(page.rows()[1]).toContain('admin@ucsal.br');
+  });
+
+  it('should keep the history when the responsible cannot be loaded', async () => {
+    await load(
+      professor({
+        statusHistory: [
+          {
+            id: 'h-1',
+            status: 'ACTIVE',
+            reason: null,
+            changedAt: '2026-10-06T12:00:00Z',
+            changedByAccountId: 'admin',
+          },
+        ],
+      }),
+    );
+
+    http
+      .expectOne('/api/accounts/admin')
+      .flush(apiErrorBody(404, 'Conta de acesso não encontrada.'), {
+        status: 404,
+        statusText: 'Not Found',
+      });
+    await page.settle();
+
+    expect(page.rows()[0]).toContain('Ativo');
+    expect(page.rows()[0]).not.toContain('admin@ucsal.br');
   });
 
   it('should deactivate with the reason, which goes to the history (RF017)', async () => {
@@ -135,11 +194,18 @@ describe('ProfessorDetailsPage', () => {
       }),
     );
     await page.settle();
-    http.expectOne('/api/accounts/conta-1').flush(account({ active: false }));
+    http
+      .expectOne('/api/accounts/conta-1')
+      .flush(account({ active: false, roles: ['COLLABORATOR', 'USER'] }));
+    http.expectOne('/api/accounts/admin').flush(account({ id: 'admin', login: 'admin@ucsal.br' }));
     await page.settle();
 
     expect(page.text).toContain('Docente inativado.');
     expect(page.rows()[0]).toContain('Aposentadoria');
+    expect(page.rows()[0]).toContain('admin@ucsal.br');
+    // Conta bloqueada: os perfis aparecem só para leitura.
+    expect(page.text).toContain('Colaborador');
+    expect(page.element.querySelector('button[aria-label^="Revogar"]')).toBeNull();
     expect(page.text).toContain('Bloqueado');
     expect(page.text).toContain('os perfis não podem ser alterados');
     expect(page.text).not.toContain('Reenviar convite');

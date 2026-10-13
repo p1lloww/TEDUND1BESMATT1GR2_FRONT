@@ -155,6 +155,19 @@
           <app-alert tone="info">
             Conta bloqueada pela inativação do docente: os perfis não podem ser alterados.
           </app-alert>
+
+          <ul class="card role-list">
+            @for (role of roleOptions; track role.value) {
+              @if (hasRole(account, role.value)) {
+                <li>
+                  <div>
+                    <strong>{{ role.label }}</strong>
+                    <span class="cell-secondary">{{ role.description }}</span>
+                  </div>
+                </li>
+              }
+            }
+          </ul>
         }
       }
     </section>
@@ -178,6 +191,17 @@
             <td mat-cell *matCellDef="let entry">
               @if (entry.reason) {
                 {{ entry.reason }}
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="changedBy">
+            <th mat-header-cell *matHeaderCellDef>Responsável</th>
+            <td mat-cell *matCellDef="let entry">
+              @if (responsibles()[entry.changedByAccountId]; as login) {
+                {{ login }}
               } @else {
                 <span class="muted">—</span>
               }
