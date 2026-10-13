@@ -12,7 +12,10 @@ interface RequestsTab {
   roles: readonly AuthRole[];
 }
 
-const TABS: readonly RequestsTab[] = [{ path: 'software', label: 'Software', roles: ['USER'] }];
+const TABS: readonly RequestsTab[] = [
+  { path: 'reservas', label: 'Reservas', roles: ['USER'] },
+  { path: 'software', label: 'Software', roles: ['USER'] },
+];
 
 /** Moldura do módulo Solicitações: as abas que o perfil da conta alcança e a tela escolhida. */
 @Component({

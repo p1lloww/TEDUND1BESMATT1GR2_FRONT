@@ -32,8 +32,8 @@ describe('REQUESTS_ROUTES', () => {
     return TestBed.inject(Router).url;
   }
 
-  it('should take the user profile straight to the software requests', async () => {
-    expect(await open(['USER'], '/requests')).toBe('/requests/software');
+  it('should take the user profile straight to the reservations', async () => {
+    expect(await open(['USER'], '/requests')).toBe('/requests/reservas');
   });
 
   it('should keep an account without the user profile at the entry of the module', async () => {
@@ -42,5 +42,9 @@ describe('REQUESTS_ROUTES', () => {
 
   it('should refuse the software screens to an account without the user profile', async () => {
     expect(await open(['COLLABORATOR'], '/requests/software/nova')).toBe('/access-denied');
+  });
+
+  it('should refuse the reservation screens to an account without the user profile', async () => {
+    expect(await open(['COLLABORATOR'], '/requests/reservas/nova')).toBe('/access-denied');
   });
 });
