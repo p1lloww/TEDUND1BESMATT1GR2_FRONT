@@ -239,6 +239,7 @@ O componente permite configurar:
 
 - título;
 - mensagem;
+- lista opcional dos itens afetados (`details`), como as reservas de um espaço que será inativado;
 - texto dos botões;
 - aparência da ação de confirmação;
 - eventos de confirmação e cancelamento.

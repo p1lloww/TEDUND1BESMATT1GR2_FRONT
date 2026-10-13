@@ -1,6 +1,16 @@
 <h2 mat-dialog-title>{{ options.title }}</h2>
 
-<mat-dialog-content>{{ options.message }}</mat-dialog-content>
+<mat-dialog-content>
+  {{ options.message }}
+
+  @if (options.details?.length) {
+    <ul class="confirmation-dialog__details">
+      @for (detail of options.details; track $index) {
+        <li>{{ detail }}</li>
+      }
+    </ul>
+  }
+</mat-dialog-content>
 
 <mat-dialog-actions align="end">
   <button type="button" matButton="outlined" [mat-dialog-close]="false">

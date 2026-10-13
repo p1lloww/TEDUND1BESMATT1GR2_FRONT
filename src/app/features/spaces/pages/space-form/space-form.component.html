@@ -1,0 +1,125 @@
+<app-page-header
+  [title]="isEditing ? 'Editar espaço' : 'Cadastrar espaço'"
+  [description]="
+    isEditing
+      ? 'O tipo de computador e os softwares são mantidos na página do espaço.'
+      : 'O espaço é cadastrado no seu centro acadêmico, como disponível e com a data de hoje.'
+  "
+/>
+
+@if (loadError()) {
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+} @else if (isLoading()) {
+  <p class="muted" role="status">Carregando...</p>
+} @else {
+  <form class="card form-grid entity-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (generalError()) {
+      <app-alert class="form-grid__wide" tone="error">{{ generalError() }}</app-alert>
+    }
+
+    <mat-form-field>
+      <mat-label>Sigla</mat-label>
+      <input
+        matInput
+        formControlName="acronym"
+        maxlength="20"
+        placeholder="LAB3"
+        [appFieldErrors]="errors('acronym')"
+      />
+
+      @for (error of errors('acronym'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Nome</mat-label>
+      <input
+        matInput
+        formControlName="name"
+        maxlength="150"
+        placeholder="Laboratório de Informática 3"
+        [appFieldErrors]="errors('name')"
+      />
+
+      @for (error of errors('name'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (isEditing) {
+      <mat-form-field>
+        <mat-label>Tipo</mat-label>
+        <input matInput disabled [value]="typeName()" />
+        <mat-hint>O tipo não pode ser alterado depois do cadastro.</mat-hint>
+      </mat-form-field>
+    } @else {
+      <mat-form-field>
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="type" [appFieldErrors]="errors('type')">
+          @for (option of typeOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>O tipo não pode ser alterado depois do cadastro.</mat-hint>
+
+        @for (error of errors('type'); track error) {
+          <mat-error>{{ error }}</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <mat-form-field>
+      <mat-label>Capacidade (pessoas)</mat-label>
+      <input
+        matInput
+        type="number"
+        min="1"
+        formControlName="capacity"
+        [appFieldErrors]="errors('capacity')"
+      />
+
+      @for (error of errors('capacity'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="form-grid__wide">
+      <mat-label>Localização</mat-label>
+      <input
+        matInput
+        formControlName="location"
+        maxlength="150"
+        placeholder="Bloco B, 2º andar"
+        [appFieldErrors]="errors('location')"
+      />
+
+      @for (error of errors('location'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="form-grid__wide">
+      <mat-label>Descrição complementar (opcional)</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="description"
+        maxlength="500"
+        [appFieldErrors]="errors('description')"
+      ></textarea>
+
+      @for (error of errors('description'); track error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-grid__actions">
+      <a matButton="outlined" [routerLink]="backLink">Cancelar</a>
+
+      <button type="submit" matButton="filled" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Cadastrar espaço' }}
+      </button>
+    </div>
+  </form>
+}

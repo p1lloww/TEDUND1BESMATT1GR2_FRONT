@@ -1,9 +1,27 @@
 import { Routes } from '@angular/router';
-import { SpacesHome } from './pages/spaces-home/spaces-home.component';
 
 export const SPACES_ROUTES: Routes = [
   {
     path: '',
-    component: SpacesHome,
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./pages/space-list/space-list.component').then((component) => component.SpaceList),
+  },
+  {
+    path: 'novo',
+    loadComponent: () =>
+      import('./pages/space-form/space-form.component').then((component) => component.SpaceForm),
+  },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/space-details/space-details.component').then(
+        (component) => component.SpaceDetailsPage,
+      ),
+  },
+  {
+    path: ':id/editar',
+    loadComponent: () =>
+      import('./pages/space-form/space-form.component').then((component) => component.SpaceForm),
   },
 ];

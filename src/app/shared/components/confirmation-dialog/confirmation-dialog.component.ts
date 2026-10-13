@@ -15,6 +15,8 @@ export interface ConfirmationOptions {
   title: string;
   /** A consequência concreta da ação. */
   message: string;
+  /** Itens que a ação afeta (as reservas de um espaço, por exemplo), listados abaixo da mensagem. */
+  details?: readonly string[];
   /** Repete o verbo do título: "Inativar espaço". */
   confirmLabel: string;
   cancelLabel?: string;

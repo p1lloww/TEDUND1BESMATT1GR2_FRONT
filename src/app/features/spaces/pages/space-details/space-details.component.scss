@@ -1,0 +1,21 @@
+.computer-type-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-4);
+}
+
+.computer-type-form__intro {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.computer-type-form mat-form-field {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+
+.computer-type-form button {
+  // Alinha o botão com a caixa do campo, que é mais alta que ele.
+  margin-top: calc((var(--field-height) - var(--control-height)) / 2);
+}
