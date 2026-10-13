@@ -22,11 +22,15 @@ describe('AcademicHome', () => {
     expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
       'IES',
       'Centros acadêmicos',
+      'Cursos',
+      'Docentes',
       'Relatórios',
     ]);
     expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
       '/instituicoes',
       '/centros',
+      '/cursos',
+      '/docentes',
       '/relatorios',
     ]);
   });

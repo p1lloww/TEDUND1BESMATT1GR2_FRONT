@@ -1,0 +1,231 @@
+@if (loadError()) {
+  <app-page-header title="Docente" />
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+  <p><a routerLink="/academic/docentes">Voltar para a lista de docentes</a></p>
+} @else {
+  @if (professor(); as professor) {
+    <app-page-header [title]="professor.fullName" [description]="professor.centerName">
+      <a matButton routerLink="/academic/docentes">Voltar para a lista</a>
+      <a matButton="outlined" routerLink="editar">Editar dados</a>
+
+      @if (professor.status === 'ACTIVE') {
+        <button
+          type="button"
+          matButton="filled"
+          class="button-danger"
+          (click)="deactivate(professor)"
+        >
+          Inativar docente
+        </button>
+      }
+    </app-page-header>
+
+    @if (actionError()) {
+      <app-alert tone="error">{{ actionError() }}</app-alert>
+    } @else if (notice()) {
+      <app-alert tone="success">{{ notice() }}</app-alert>
+    }
+
+    <section class="page-section" aria-labelledby="professor-data">
+      <h2 id="professor-data">Dados</h2>
+
+      <dl class="card data-list">
+        <div>
+          <dt>Situação</dt>
+          <dd>
+            <app-status-badge [status]="professor.status">
+              {{ statusLabel(professor.status) }}
+            </app-status-badge>
+          </dd>
+        </div>
+        <div>
+          <dt>Matrícula</dt>
+          <dd>{{ professor.registrationNumber }}</dd>
+        </div>
+        <div>
+          <dt>Centro acadêmico</dt>
+          <dd>
+            <a [routerLink]="['/academic/centros', professor.centerId]">{{
+              professor.centerName
+            }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>E-mail de contato</dt>
+          <dd>{{ professor.email }}</dd>
+        </div>
+        <div>
+          <dt>Telefone</dt>
+          <dd>{{ professor.phone | phonePtBr }}</dd>
+        </div>
+        <div>
+          <dt>Data de cadastramento</dt>
+          <dd>{{ professor.registeredAt | datePtBr }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="page-section" aria-labelledby="professor-account">
+      <h2 id="professor-account">Conta de acesso</h2>
+
+      @if (accountError()) {
+        <app-alert tone="error">{{ accountError() }}</app-alert>
+      } @else if (accountWarning()) {
+        <app-alert tone="warning">{{ accountWarning() }}</app-alert>
+      } @else if (accountNotice()) {
+        <app-alert tone="success">{{ accountNotice() }}</app-alert>
+      }
+
+      @if (account(); as account) {
+        <div class="card account-card">
+          <dl class="data-list">
+            <div>
+              <dt>Login</dt>
+              <dd>{{ account.login }}</dd>
+            </div>
+            <div>
+              <dt>Acesso</dt>
+              <dd>
+                <app-status-badge [status]="account.active ? 'ACTIVE' : 'INACTIVE'">
+                  {{ account.active ? 'Liberado' : 'Bloqueado' }}
+                </app-status-badge>
+              </dd>
+            </div>
+            <div>
+              <dt>Senha</dt>
+              <dd>
+                @if (account.passwordDefined) {
+                  Definida pelo docente
+                } @else {
+                  <app-status-badge status="PENDING">Convite pendente</app-status-badge>
+                }
+              </dd>
+            </div>
+          </dl>
+
+          @if (account.active) {
+            <div class="account-actions">
+              <button
+                type="button"
+                matButton="outlined"
+                [disabled]="isAccountBusy()"
+                (click)="sendPasswordLink(account, professor)"
+              >
+                {{ account.passwordDefined ? 'Enviar link de redefinição' : 'Reenviar convite' }}
+              </button>
+            </div>
+          }
+        </div>
+
+        <h3>Perfis</h3>
+        @if (account.active) {
+          <ul class="card role-list">
+            @for (role of roleOptions; track role.value) {
+              <li>
+                <div>
+                  <strong>{{ role.label }}</strong>
+                  <span class="cell-secondary">{{ role.description }}</span>
+                </div>
+
+                @if (hasRole(account, role.value)) {
+                  <button
+                    type="button"
+                    matButton
+                    [disabled]="isAccountBusy()"
+                    [attr.aria-label]="'Revogar o perfil ' + role.label"
+                    (click)="revoke(account, role.value)"
+                  >
+                    Revogar
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    matButton="outlined"
+                    [disabled]="isAccountBusy()"
+                    [attr.aria-label]="'Atribuir o perfil ' + role.label"
+                    (click)="grant(account, role.value)"
+                  >
+                    Atribuir
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-alert tone="info">
+            Conta bloqueada pela inativação do docente: os perfis não podem ser alterados.
+          </app-alert>
+
+          <ul class="card role-list">
+            @for (role of roleOptions; track role.value) {
+              @if (hasRole(account, role.value)) {
+                <li>
+                  <div>
+                    <strong>{{ role.label }}</strong>
+                    <span class="cell-secondary">{{ role.description }}</span>
+                  </div>
+                </li>
+              }
+            }
+          </ul>
+        }
+      }
+    </section>
+
+    <section class="page-section" aria-labelledby="professor-history">
+      <h2 id="professor-history">Histórico de situação</h2>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="professor.statusHistory">
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Situação</th>
+            <td mat-cell *matCellDef="let entry">
+              <app-status-badge [status]="entry.status">
+                {{ statusLabel(entry.status) }}
+              </app-status-badge>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="reason">
+            <th mat-header-cell *matHeaderCellDef>Motivo</th>
+            <td mat-cell *matCellDef="let entry">
+              @if (entry.reason) {
+                {{ entry.reason }}
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="changedBy">
+            <th mat-header-cell *matHeaderCellDef>Responsável</th>
+            <td mat-cell *matCellDef="let entry">
+              @if (responsibles()[entry.changedByAccountId]; as login) {
+                {{ login }}
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="changedAt">
+            <th mat-header-cell *matHeaderCellDef>Data</th>
+            <td mat-cell *matCellDef="let entry">{{ entry.changedAt | datePtBr }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="historyColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: historyColumns"></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell table-empty" [attr.colspan]="historyColumns.length">
+              Nenhuma mudança de situação desde o cadastro.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  } @else {
+    <app-page-header title="Docente" />
+    <p class="muted" role="status">Carregando...</p>
+  }
+}

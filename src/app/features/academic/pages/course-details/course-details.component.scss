@@ -1,0 +1,16 @@
+.coordinator-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-4);
+}
+
+.coordinator-form mat-form-field {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+
+.coordinator-form button {
+  // Alinha o botão com a caixa do campo, que é mais alta que ele.
+  margin-top: calc((var(--field-height) - var(--control-height)) / 2);
+}

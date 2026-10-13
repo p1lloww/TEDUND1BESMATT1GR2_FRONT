@@ -1,5 +1,14 @@
 import { PageResponse } from '../../../shared/models/page';
-import { AcademicCenter, InstitutionDetails, InstitutionSummary } from '../models/academic';
+import { Account } from '../../identity/models/account';
+import {
+  AcademicCenter,
+  Course,
+  CreatedProfessor,
+  InstitutionDetails,
+  InstitutionSummary,
+  Professor,
+  Shift,
+} from '../models/academic';
 import { AcademicStructureReport, ProfessorsReport } from '../models/academic-report';
 
 export function pageOf<T>(content: T[], totalElements = content.length): PageResponse<T> {
@@ -65,6 +74,64 @@ export function academicCenter(overrides: Partial<AcademicCenter> = {}): Academi
     status: 'ACTIVE',
     currentCoordinator: null,
     coordinatorHistory: [],
+    ...overrides,
+  };
+}
+
+export function shift(overrides: Partial<Shift> = {}): Shift {
+  return { id: 'turno-1', name: 'Matutino', status: 'ACTIVE', ...overrides };
+}
+
+export function course(overrides: Partial<Course> = {}): Course {
+  return {
+    id: 'curso-1',
+    centerId: 'ca-1',
+    centerName: 'Escola de Engenharias',
+    acronym: 'ESW',
+    description: 'Engenharia de Software',
+    registeredAt: '2026-10-05',
+    status: 'ACTIVE',
+    shifts: [shift()],
+    currentCoordinator: null,
+    coordinatorHistory: [],
+    ...overrides,
+  };
+}
+
+export function professor(overrides: Partial<Professor> = {}): Professor {
+  return {
+    id: 'doc-1',
+    accountId: 'conta-1',
+    centerId: 'ca-1',
+    centerName: 'Escola de Engenharias',
+    registrationNumber: 'M-100',
+    fullName: 'Ana Souza',
+    email: 'ana@ucsal.br',
+    phone: '71999990000',
+    registeredAt: '2026-10-06',
+    status: 'ACTIVE',
+    statusHistory: [],
+    ...overrides,
+  };
+}
+
+export function createdProfessor(overrides: Partial<CreatedProfessor> = {}): CreatedProfessor {
+  return {
+    professor: professor(),
+    accountId: 'conta-1',
+    invitationSentTo: 'ana@ucsal.br',
+    emailSent: true,
+    ...overrides,
+  };
+}
+
+export function account(overrides: Partial<Account> = {}): Account {
+  return {
+    id: 'conta-1',
+    login: 'ana@ucsal.br',
+    active: true,
+    roles: ['USER'],
+    passwordDefined: false,
     ...overrides,
   };
 }

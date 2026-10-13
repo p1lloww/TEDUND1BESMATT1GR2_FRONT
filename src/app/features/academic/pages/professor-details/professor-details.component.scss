@@ -1,0 +1,36 @@
+// Dados da conta e o botão do link de senha.
+.account-card {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.account-card .data-list {
+  margin: 0;
+}
+
+h3 {
+  margin: 0;
+}
+
+// Perfis da conta: um por linha, com a ação ao lado.
+.role-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.role-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
