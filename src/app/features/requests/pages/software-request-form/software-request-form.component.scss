@@ -1,0 +1,31 @@
+.request-form {
+  display: grid;
+  max-width: 48rem;
+  gap: var(--space-4);
+}
+
+.request-form__item {
+  min-width: 0;
+  margin: 0;
+}
+
+.request-form__item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.request-form__item-header h2 {
+  margin: 0;
+}
+
+.request-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.request-form__spacer {
+  flex: 1 1 auto;
+}

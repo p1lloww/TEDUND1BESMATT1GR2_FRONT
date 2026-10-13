@@ -1,0 +1,145 @@
+<app-page-header
+  [title]="isEditing ? 'Editar solicitação de software' : 'Nova solicitação de software'"
+  description="O pedido fica Pendente até o colaborador do centro acadêmico do laboratório analisar."
+/>
+
+@if (loadError()) {
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+  <p><a routerLink="/requests/software">Voltar para as solicitações</a></p>
+} @else if (isLoading()) {
+  <p class="muted" role="status">Carregando...</p>
+} @else if (lockedStatus()) {
+  <app-alert tone="warning">
+    Só é possível editar uma solicitação Pendente. Esta está "{{ lockedStatus() }}".
+  </app-alert>
+  <p><a [routerLink]="backLink">Voltar para a solicitação</a></p>
+} @else if (!labOptions().length) {
+  <app-alert tone="info">
+    Não há laboratório de informática ativo na sua IES para receber a solicitação.
+  </app-alert>
+  <p><a routerLink="/requests/software">Voltar para as solicitações</a></p>
+} @else {
+  <form class="request-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (generalError()) {
+      <app-alert tone="error">{{ generalError() }}</app-alert>
+    }
+
+    <div class="card form-grid">
+      <mat-form-field class="form-grid__wide">
+        <mat-label>Laboratório de informática</mat-label>
+        <mat-select formControlName="computerLabId" [appFieldErrors]="labErrors()">
+          @for (lab of labOptions(); track lab.id) {
+            <mat-option [value]="lab.id">{{ lab.label }}</mat-option>
+          }
+        </mat-select>
+
+        @for (error of labErrors(); track error) {
+          <mat-error>{{ error }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @for (error of itemsErrors(); track error) {
+      <app-alert tone="error">{{ error }}</app-alert>
+    }
+
+    <ng-container formArrayName="items">
+      @for (item of form.controls.items.controls; track item; let index = $index) {
+        <fieldset class="card form-grid request-form__item" [formGroupName]="index">
+          <legend class="visually-hidden">Software {{ index + 1 }}</legend>
+
+          <div class="form-grid__wide request-form__item-header">
+            <h2>Software {{ index + 1 }}</h2>
+
+            @if (canRemoveItem()) {
+              <button
+                type="button"
+                matButton
+                class="button-small"
+                [attr.aria-label]="'Remover o software ' + (index + 1)"
+                (click)="removeItem(index)"
+              >
+                Remover
+              </button>
+            }
+          </div>
+
+          <mat-form-field>
+            <mat-label>Nome do software</mat-label>
+            <input
+              matInput
+              formControlName="softwareName"
+              maxlength="150"
+              [appFieldErrors]="itemErrors(index, 'softwareName')"
+            />
+
+            @for (error of itemErrors(index, 'softwareName'); track error) {
+              <mat-error>{{ error }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Tipo do software</mat-label>
+            <mat-select
+              formControlName="licenseType"
+              [appFieldErrors]="itemErrors(index, 'licenseType')"
+            >
+              @for (option of licenseOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+
+            @for (error of itemErrors(index, 'licenseType'); track error) {
+              <mat-error>{{ error }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="form-grid__wide">
+            <mat-label>URL de download</mat-label>
+            <input
+              matInput
+              type="url"
+              formControlName="downloadUrl"
+              maxlength="500"
+              placeholder="https://"
+              [appFieldErrors]="itemErrors(index, 'downloadUrl')"
+            />
+
+            @for (error of itemErrors(index, 'downloadUrl'); track error) {
+              <mat-error>{{ error }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="form-grid__wide">
+            <mat-label>Objetivo do uso</mat-label>
+            <textarea
+              matInput
+              rows="2"
+              formControlName="purpose"
+              maxlength="500"
+              [appFieldErrors]="itemErrors(index, 'purpose')"
+            ></textarea>
+
+            @for (error of itemErrors(index, 'purpose'); track error) {
+              <mat-error>{{ error }}</mat-error>
+            }
+          </mat-form-field>
+        </fieldset>
+      }
+    </ng-container>
+
+    <div class="request-form__actions">
+      <button type="button" matButton="outlined" (click)="addItem()">Adicionar software</button>
+
+      <span class="request-form__spacer"></span>
+
+      <a matButton="outlined" [routerLink]="backLink">Cancelar</a>
+
+      <button type="submit" matButton="filled" [disabled]="isSubmitting()">
+        {{
+          isSubmitting() ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Enviar solicitação'
+        }}
+      </button>
+    </div>
+  </form>
+}

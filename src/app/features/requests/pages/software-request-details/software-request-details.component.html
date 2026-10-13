@@ -1,0 +1,103 @@
+@if (loadError()) {
+  <app-page-header title="Solicitação de software" />
+  <app-alert tone="error">{{ loadError() }}</app-alert>
+  <p><a routerLink="/requests/software">Voltar para as solicitações</a></p>
+} @else {
+  @if (request(); as request) {
+    <app-page-header
+      title="Solicitação de software"
+      [description]="'Feita em ' + (request.requestDate | datePtBr)"
+    >
+      <a matButton routerLink="/requests/software">Voltar para a lista</a>
+
+      @if (request.status === 'PENDING') {
+        <a matButton="outlined" routerLink="editar">Editar</a>
+        <button type="button" matButton="filled" class="button-danger" (click)="cancel()">
+          Cancelar solicitação
+        </button>
+      }
+    </app-page-header>
+
+    @if (actionError()) {
+      <app-alert tone="error">{{ actionError() }}</app-alert>
+    } @else if (notice()) {
+      <app-alert tone="success">{{ notice() }}</app-alert>
+    }
+
+    <section class="page-section" aria-labelledby="request-data">
+      <h2 id="request-data">Dados</h2>
+
+      <dl class="card data-list">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <app-status-badge [status]="request.status">{{ request.statusLabel }}</app-status-badge>
+          </dd>
+        </div>
+        @if (justification()) {
+          <div>
+            <dt>Justificativa da reprovação</dt>
+            <dd>{{ justification() }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Laboratório</dt>
+          <dd>
+            @if (lab(); as lab) {
+              {{ lab.acronym }} · {{ lab.name }}
+            } @else {
+              <span class="muted">Laboratório indisponível</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Solicitante</dt>
+          <dd>{{ request.requesterName }}</dd>
+        </div>
+        <div>
+          <dt>Centro acadêmico</dt>
+          <dd>{{ request.requesterCenterName }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="page-section" aria-labelledby="request-items">
+      <h2 id="request-items">Softwares solicitados</h2>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="request.items">
+          <ng-container matColumnDef="softwareName">
+            <th mat-header-cell *matHeaderCellDef>Software</th>
+            <td mat-cell *matCellDef="let item">
+              {{ item.softwareName }}
+              <a
+                class="cell-secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+                [href]="item.downloadUrl"
+              >
+                Download
+              </a>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="licenseType">
+            <th mat-header-cell *matHeaderCellDef>Tipo</th>
+            <td mat-cell *matCellDef="let item">{{ licenseLabel(item.licenseType) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="purpose">
+            <th mat-header-cell *matHeaderCellDef>Objetivo</th>
+            <td mat-cell *matCellDef="let item">{{ item.purpose }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="itemColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: itemColumns"></tr>
+        </table>
+      </div>
+    </section>
+  } @else {
+    <app-page-header title="Solicitação de software" />
+    <p class="muted" role="status">Carregando...</p>
+  }
+}
