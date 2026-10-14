@@ -21,3 +21,26 @@ export function fromIsoDate(text: string | null | undefined): Date | null {
 
   return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
 }
+
+/** Hora do `mat-timepicker` para a API: `HH:mm`, 24 horas. Sem hora, texto vazio. */
+export function toIsoTime(time: Date | null): string {
+  if (!time) {
+    return '';
+  }
+
+  return `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`;
+}
+
+/** `HH:mm` da API ou da URL para `Date` (o dia não importa); fora do formato vira `null`. */
+export function fromIsoTime(text: string | null | undefined): Date | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(text ?? '');
+
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
+    return null;
+  }
+
+  const time = new Date();
+  time.setHours(Number(match[1]), Number(match[2]), 0, 0);
+
+  return time;
+}

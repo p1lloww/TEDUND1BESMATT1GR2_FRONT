@@ -10,11 +10,16 @@ import {
 import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import {
+  MatTimepicker,
+  MatTimepickerInput,
+  MatTimepickerToggle,
+} from '@angular/material/timepicker';
 import { Params, RouterLink } from '@angular/router';
 import { finalize, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 
 import { Alert } from '../../../../shared/components/alert/alert.component';
-import { toIsoDate } from '../../../../shared/dates/iso-date';
+import { toIsoDate, toIsoTime } from '../../../../shared/dates/iso-date';
 import { PageHeader } from '../../../../shared/components/page-header/page-header.component';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge.component';
 import { FieldErrors } from '../../../../shared/directives/field-errors.directive';
@@ -30,13 +35,14 @@ import { licenseTypeLabel, spaceTypeLabel } from '../../../spaces/models/space';
 import { AvailabilityQuery, CatalogSpaceDetails } from '../../models/space-catalog';
 import { SpaceCatalog } from '../../services/space-catalog.service';
 
+const TIME_FORMAT = 'Informe a hora como hh:mm, de 00:00 a 23:59.';
 const FIELDS = ['date', 'startTime', 'endTime'] as const;
 type Field = (typeof FIELDS)[number];
 
 const MESSAGES: Record<Field, Record<string, string>> = {
   date: { matDatepickerParse: 'Informe a data como dd/mm/aaaa.', required: 'Informe a data.' },
-  startTime: { required: 'Informe a hora inicial.' },
-  endTime: { required: 'Informe a hora final.' },
+  startTime: { matTimepickerParse: TIME_FORMAT, required: 'Informe a hora inicial.' },
+  endTime: { matTimepickerParse: TIME_FORMAT, required: 'Informe a hora final.' },
 };
 
 /** Resultado de uma consulta: a data e a faixa pedidas e a resposta de cada espaço. */
@@ -64,6 +70,9 @@ interface AvailabilityResult {
     MatInput,
     MatLabel,
     MatSuffix,
+    MatTimepicker,
+    MatTimepickerInput,
+    MatTimepickerToggle,
     MatProgressBar,
     PageHeader,
     ReactiveFormsModule,
@@ -90,8 +99,8 @@ export class SpaceCatalogPage implements OnInit {
 
   protected readonly form = this.formBuilder.nonNullable.group({
     date: [null as Date | null, [Validators.required]],
-    startTime: ['', [Validators.required]],
-    endTime: ['', [Validators.required]],
+    startTime: [null as Date | null, [Validators.required]],
+    endTime: [null as Date | null, [Validators.required]],
   });
 
   ngOnInit(): void {
@@ -110,7 +119,11 @@ export class SpaceCatalogPage implements OnInit {
     }
 
     const values = this.form.getRawValue();
-    const query: AvailabilityQuery = { ...values, date: toIsoDate(values.date) };
+    const query: AvailabilityQuery = {
+      date: toIsoDate(values.date),
+      startTime: toIsoTime(values.startTime),
+      endTime: toIsoTime(values.endTime),
+    };
 
     this.load(
       this.catalog

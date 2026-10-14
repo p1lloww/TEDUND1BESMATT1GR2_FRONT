@@ -271,10 +271,10 @@ describe('ReservationForm', () => {
     http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
     await page.settle();
 
-    expect(page.fixture.componentInstance['form'].getRawValue()).toEqual({
-      ...FROM_CATALOG,
-      usageDate: new Date(2026, 9, 20),
-    });
+    expect(page.input('input[formControlName="usageDate"]').value).toBe('20/10/2026');
+    expect(page.input('input[formControlName="startTime"]').value).toBe('08:00');
+    expect(page.input('input[formControlName="endTime"]').value).toBe('10:00');
+    expect(page.fixture.componentInstance['form'].controls.spaceId.value).toBe('lab-1');
   });
 
   it('should show the usage date as dd/mm/aaaa, whatever the language of the browser', async () => {
@@ -302,6 +302,40 @@ describe('ReservationForm', () => {
     http.expectNone('/api/reservations');
   });
 
+  it('should show and send the times in 24 hours, whatever the language of the browser', async () => {
+    const { http, page } = await setup(undefined, {
+      ...FROM_CATALOG,
+      startTime: '14:00',
+      endTime: '15:30',
+    });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
+    await page.settle();
+
+    const start = page.input('input[formControlName="startTime"]');
+    expect(start.type).toBe('text');
+    expect(start.value).toBe('14:00');
+    expect(page.input('input[formControlName="endTime"]').value).toBe('15:30');
+
+    await page.click('Enviar reserva');
+
+    const request = http.expectOne('/api/reservations');
+    expect(request.request.body).toEqual({ ...FROM_CATALOG, startTime: '14:00', endTime: '15:30' });
+  });
+
+  it('should explain a time typed in another format', async () => {
+    const { http, page } = await setup();
+
+    http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
+    await page.settle();
+    await page.type('input[formControlName="startTime"]', '25:00');
+    await page.click('Enviar reserva');
+
+    expect(page.text).toContain('Informe a hora como hh:mm, de 00:00 a 23:59.');
+    http.expectNone('/api/reservations');
+  });
+
   it('should not choose a space that is not in the catalog', async () => {
     const { http, page } = await setup(undefined, { ...FROM_CATALOG, spaceId: 'outro' });
 
@@ -318,6 +352,6 @@ describe('ReservationForm', () => {
     http.expectOne('/api/my-requests').flush([myReservation()]);
     await page.settle();
 
-    expect(page.fixture.componentInstance['form'].controls.startTime.value).toBe('08:00');
+    expect(page.input('input[formControlName="startTime"]').value).toBe('08:00');
   });
 });

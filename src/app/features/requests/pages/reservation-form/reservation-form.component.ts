@@ -10,11 +10,16 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
+import {
+  MatTimepicker,
+  MatTimepickerInput,
+  MatTimepickerToggle,
+} from '@angular/material/timepicker';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin, of } from 'rxjs';
 
 import { Alert } from '../../../../shared/components/alert/alert.component';
-import { fromIsoDate, toIsoDate } from '../../../../shared/dates/iso-date';
+import { fromIsoDate, fromIsoTime, toIsoDate, toIsoTime } from '../../../../shared/dates/iso-date';
 import { PageHeader } from '../../../../shared/components/page-header/page-header.component';
 import { FieldErrors } from '../../../../shared/directives/field-errors.directive';
 import {
@@ -26,6 +31,7 @@ import { ApiError } from '../../../../shared/models/api-error';
 import { MyReservation } from '../../models/reservation';
 import { Reservations } from '../../services/reservations.service';
 
+const TIME_FORMAT = 'Informe a hora como hh:mm, de 00:00 a 23:59.';
 const FIELDS = ['spaceId', 'usageDate', 'startTime', 'endTime'] as const;
 type Field = (typeof FIELDS)[number];
 
@@ -35,8 +41,8 @@ const MESSAGES: Record<Field, Record<string, string>> = {
     matDatepickerParse: 'Informe a data como dd/mm/aaaa.',
     required: 'Informe a data de uso.',
   },
-  startTime: { required: 'Informe a hora inicial.' },
-  endTime: { required: 'Informe a hora final.' },
+  startTime: { matTimepickerParse: TIME_FORMAT, required: 'Informe a hora inicial.' },
+  endTime: { matTimepickerParse: TIME_FORMAT, required: 'Informe a hora final.' },
 };
 
 interface SpaceOption {
@@ -62,6 +68,9 @@ interface SpaceOption {
     MatOption,
     MatSelect,
     MatSuffix,
+    MatTimepicker,
+    MatTimepickerInput,
+    MatTimepickerToggle,
     PageHeader,
     ReactiveFormsModule,
     RouterLink,
@@ -89,8 +98,8 @@ export class ReservationForm implements OnInit {
   protected readonly form = this.formBuilder.nonNullable.group({
     spaceId: ['', [Validators.required]],
     usageDate: [null as Date | null, [Validators.required]],
-    startTime: ['', [Validators.required]],
-    endTime: ['', [Validators.required]],
+    startTime: [null as Date | null, [Validators.required]],
+    endTime: [null as Date | null, [Validators.required]],
   });
 
   ngOnInit(): void {
@@ -142,7 +151,12 @@ export class ReservationForm implements OnInit {
     }
 
     const values = this.form.getRawValue();
-    const data = { ...values, usageDate: toIsoDate(values.usageDate) };
+    const data = {
+      ...values,
+      usageDate: toIsoDate(values.usageDate),
+      startTime: toIsoTime(values.startTime),
+      endTime: toIsoTime(values.endTime),
+    };
     const request = this.id
       ? this.reservations.update(this.id, data)
       : this.reservations.create(data);
@@ -167,8 +181,8 @@ export class ReservationForm implements OnInit {
     this.form.patchValue({
       spaceId: spaces.some((space) => space.id === spaceId) ? spaceId : '',
       usageDate: fromIsoDate(query.get('usageDate')),
-      startTime: query.get('startTime') ?? '',
-      endTime: query.get('endTime') ?? '',
+      startTime: fromIsoTime(query.get('startTime')),
+      endTime: fromIsoTime(query.get('endTime')),
     });
   }
 
@@ -186,8 +200,8 @@ export class ReservationForm implements OnInit {
     this.form.setValue({
       spaceId: request.spaceId,
       usageDate: fromIsoDate(request.usageDate),
-      startTime: request.startTime,
-      endTime: request.endTime,
+      startTime: fromIsoTime(request.startTime),
+      endTime: fromIsoTime(request.endTime),
     });
   }
 }
