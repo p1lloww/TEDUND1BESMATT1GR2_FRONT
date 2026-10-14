@@ -59,10 +59,13 @@
       <mat-label>Hora inicial</mat-label>
       <input
         matInput
-        type="time"
         formControlName="startTime"
+        placeholder="hh:mm"
+        [matTimepicker]="startTimePicker"
         [appFieldErrors]="errors('startTime')"
       />
+      <mat-timepicker-toggle matIconSuffix [for]="startTimePicker" />
+      <mat-timepicker #startTimePicker interval="30min" />
 
       @for (error of errors('startTime'); track error) {
         <mat-error>{{ error }}</mat-error>
@@ -71,7 +74,15 @@
 
     <mat-form-field>
       <mat-label>Hora final</mat-label>
-      <input matInput type="time" formControlName="endTime" [appFieldErrors]="errors('endTime')" />
+      <input
+        matInput
+        formControlName="endTime"
+        placeholder="hh:mm"
+        [matTimepicker]="endTimePicker"
+        [appFieldErrors]="errors('endTime')"
+      />
+      <mat-timepicker-toggle matIconSuffix [for]="endTimePicker" />
+      <mat-timepicker #endTimePicker interval="30min" />
 
       @for (error of errors('endTime'); track error) {
         <mat-error>{{ error }}</mat-error>
