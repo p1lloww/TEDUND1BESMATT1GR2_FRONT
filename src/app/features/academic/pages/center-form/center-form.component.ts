@@ -66,7 +66,7 @@ export class CenterForm implements OnInit {
 
   protected readonly id = this.route.snapshot.paramMap.get('id');
   protected readonly isEditing = this.id !== null;
-  protected readonly backLink = this.id ? ['/academic/centros', this.id] : ['/academic/centros'];
+  protected readonly backLink = this.id ? ['/academic/centers', this.id] : ['/academic/centers'];
 
   protected readonly isLoading = signal(true);
   protected readonly isSubmitting = signal(false);
@@ -120,7 +120,7 @@ export class CenterForm implements OnInit {
     this.isSubmitting.set(true);
 
     request.pipe(finalize(() => this.isSubmitting.set(false))).subscribe({
-      next: (center) => void this.router.navigate(['/academic/centros', center.id]),
+      next: (center) => void this.router.navigate(['/academic/centers', center.id]),
       error: (error: HttpErrorResponse) => {
         this.apiError.set(readApiError(error));
         this.generalError.set(

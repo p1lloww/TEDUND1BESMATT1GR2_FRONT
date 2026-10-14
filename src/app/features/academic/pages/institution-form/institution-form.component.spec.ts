@@ -71,7 +71,7 @@ describe('InstitutionForm', () => {
       request.flush(institutionDetails({ id: 'ies-9' }));
       await page.settle();
 
-      expect(navigations).toEqual([['/academic/instituicoes', 'ies-9']]);
+      expect(navigations).toEqual([['/academic/institutions', 'ies-9']]);
     });
 
     it('should leave the rector out when it was not informed', async () => {
@@ -158,7 +158,7 @@ describe('InstitutionForm', () => {
       request.flush(institutionDetails());
       await page.settle();
 
-      expect(navigations).toEqual([['/academic/instituicoes', 'ies-1']]);
+      expect(navigations).toEqual([['/academic/institutions', 'ies-1']]);
     });
   });
 

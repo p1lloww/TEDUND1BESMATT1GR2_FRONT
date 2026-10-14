@@ -60,6 +60,6 @@ describe('App', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('.app-navigation__link'),
     ).map((link) => link.textContent?.trim());
 
-    expect(links).toEqual(['Estrutura', 'Identidade', 'Auditoria']);
+    expect(links).toEqual(['Estrutura', 'Auditoria']);
   });
 });

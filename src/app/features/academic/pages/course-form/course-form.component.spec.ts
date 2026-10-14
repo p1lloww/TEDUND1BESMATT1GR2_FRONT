@@ -86,7 +86,7 @@ describe('CourseForm', () => {
       request.flush(course({ id: 'curso-9' }));
       await page.settle();
 
-      expect(navigations).toEqual([['/academic/cursos', 'curso-9']]);
+      expect(navigations).toEqual([['/academic/courses', 'curso-9']]);
     });
 
     it('should point the missing fields before calling the back-end', async () => {
@@ -162,7 +162,7 @@ describe('CourseForm', () => {
       request.flush(course());
       await page.settle();
 
-      expect(navigations).toEqual([['/academic/cursos', 'curso-1']]);
+      expect(navigations).toEqual([['/academic/courses', 'curso-1']]);
     });
   });
 });

@@ -44,10 +44,10 @@ describe('RequestsHome', () => {
       'Meu relatório',
     ]);
     expect(links.map((tab) => tab.getAttribute('href'))).toEqual([
-      '/reservas',
+      '/reservations',
       '/software',
-      '/espacos',
-      '/relatorios/usuario',
+      '/spaces',
+      '/reports/user',
     ]);
   });
 
@@ -60,9 +60,9 @@ describe('RequestsHome', () => {
       'Relatório do CA',
     ]);
     expect(links.map((tab) => tab.getAttribute('href'))).toEqual([
-      '/analise-reservas',
-      '/analise-software',
-      '/relatorios/colaborador',
+      '/reservation-review',
+      '/software-review',
+      '/reports/collaborator',
     ]);
   });
 

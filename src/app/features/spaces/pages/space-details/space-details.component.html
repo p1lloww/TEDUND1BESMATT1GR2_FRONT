@@ -6,7 +6,7 @@
   @if (space(); as space) {
     <app-page-header [title]="space.acronym" [description]="space.name">
       <a matButton routerLink="/spaces">Voltar para a lista</a>
-      <a matButton="outlined" routerLink="editar">Editar dados</a>
+      <a matButton="outlined" routerLink="edit">Editar dados</a>
 
       @if (space.status === 'ACTIVE') {
         <button type="button" matButton="filled" class="button-danger" (click)="deactivate(space)">

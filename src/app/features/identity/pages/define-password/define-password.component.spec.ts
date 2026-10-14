@@ -191,7 +191,7 @@ describe('DefinePassword', () => {
     const message = (fixture.nativeElement as HTMLElement).querySelector('.alert--error');
 
     expect(message?.textContent).toContain('Link inválido ou expirado. Peça um novo link.');
-    expect(message?.querySelector('a')?.getAttribute('href')).toBe('/esqueci-senha');
+    expect(message?.querySelector('a')?.getAttribute('href')).toBe('/forgot-password');
     expect(component.passwordErrors()).toEqual([]);
   });
 
@@ -266,7 +266,7 @@ describe('DefinePassword without a token', () => {
       'O link está inválido ou incompleto. Solicite um novo link.',
     );
     expect(page.querySelector('.define-password-secondary-link')?.getAttribute('href')).toBe(
-      '/esqueci-senha',
+      '/forgot-password',
     );
   });
 });

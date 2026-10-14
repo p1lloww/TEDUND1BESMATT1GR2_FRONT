@@ -1,12 +1,12 @@
 @if (loadError()) {
   <app-page-header title="IES" />
   <app-alert tone="error">{{ loadError() }}</app-alert>
-  <p><a routerLink="/academic/instituicoes">Voltar para a lista de IES</a></p>
+  <p><a routerLink="/academic/institutions">Voltar para a lista de IES</a></p>
 } @else {
   @if (institution(); as institution) {
     <app-page-header [title]="institution.acronym" [description]="institution.name">
-      <a matButton routerLink="/academic/instituicoes">Voltar para a lista</a>
-      <a matButton="outlined" routerLink="editar">Editar dados</a>
+      <a matButton routerLink="/academic/institutions">Voltar para a lista</a>
+      <a matButton="outlined" routerLink="edit">Editar dados</a>
 
       @if (institution.status === 'ACTIVE') {
         <button

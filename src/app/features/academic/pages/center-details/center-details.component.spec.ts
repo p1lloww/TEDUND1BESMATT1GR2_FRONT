@@ -85,7 +85,7 @@ describe('CenterDetailsPage', () => {
     expect(page.text).toContain('engenharias@ucsal.br');
     expect(page.text).toContain('(71) 98888-7777');
     expect(page.text).toContain('03/10/2026');
-    expect(page.button('UCSAL').getAttribute('href')).toBe('/academic/instituicoes/ies-1');
+    expect(page.button('UCSAL').getAttribute('href')).toBe('/academic/institutions/ies-1');
     expect(page.text).toContain('Nenhum coordenador definido.');
   });
 

@@ -15,11 +15,11 @@ const startAtFirstScreen: CanActivateFn = () => {
   const router = inject(Router);
 
   if (auth.hasAnyRole(['USER'])) {
-    return router.createUrlTree(['/requests/reservas']);
+    return router.createUrlTree(['/requests/reservations']);
   }
 
   return auth.hasAnyRole(['COLLABORATOR'])
-    ? router.createUrlTree(['/requests/analise-reservas'])
+    ? router.createUrlTree(['/requests/reservation-review'])
     : true;
 };
 
@@ -35,7 +35,7 @@ export const REQUESTS_ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', canActivate: [startAtFirstScreen], children: [] },
       {
-        path: 'reservas',
+        path: 'reservations',
         canActivate: [roleGuard],
         data: { roles: ['USER'] },
         children: [
@@ -48,14 +48,14 @@ export const REQUESTS_ROUTES: Routes = [
               ),
           },
           {
-            path: 'nova',
+            path: 'new',
             loadComponent: () =>
               import('./pages/reservation-form/reservation-form.component').then(
                 (component) => component.ReservationForm,
               ),
           },
           {
-            path: ':id/editar',
+            path: ':id/edit',
             loadComponent: () =>
               import('./pages/reservation-form/reservation-form.component').then(
                 (component) => component.ReservationForm,
@@ -64,7 +64,7 @@ export const REQUESTS_ROUTES: Routes = [
         ],
       },
       {
-        path: 'espacos',
+        path: 'spaces',
         canActivate: [roleGuard],
         data: { roles: ['USER'] },
         loadComponent: () =>
@@ -86,7 +86,7 @@ export const REQUESTS_ROUTES: Routes = [
               ),
           },
           {
-            path: 'nova',
+            path: 'new',
             loadComponent: () =>
               import('./pages/software-request-form/software-request-form.component').then(
                 (component) => component.SoftwareRequestForm,
@@ -100,7 +100,7 @@ export const REQUESTS_ROUTES: Routes = [
               ),
           },
           {
-            path: ':id/editar',
+            path: ':id/edit',
             loadComponent: () =>
               import('./pages/software-request-form/software-request-form.component').then(
                 (component) => component.SoftwareRequestForm,
@@ -109,7 +109,7 @@ export const REQUESTS_ROUTES: Routes = [
         ],
       },
       {
-        path: 'analise-reservas',
+        path: 'reservation-review',
         canActivate: [roleGuard],
         data: { roles: ['COLLABORATOR'] },
         loadComponent: () =>
@@ -118,7 +118,7 @@ export const REQUESTS_ROUTES: Routes = [
           ),
       },
       {
-        path: 'analise-software',
+        path: 'software-review',
         canActivate: [roleGuard],
         data: { roles: ['COLLABORATOR'] },
         loadComponent: () =>
@@ -127,16 +127,16 @@ export const REQUESTS_ROUTES: Routes = [
           ),
       },
       {
-        path: 'relatorios',
+        path: 'reports',
         children: [
           {
-            path: 'usuario',
+            path: 'user',
             canActivate: [roleGuard],
             data: { roles: ['USER'], audience: 'USER' },
             loadComponent: loadReport,
           },
           {
-            path: 'colaborador',
+            path: 'collaborator',
             canActivate: [roleGuard],
             data: { roles: ['COLLABORATOR'], audience: 'COLLABORATOR' },
             loadComponent: loadReport,

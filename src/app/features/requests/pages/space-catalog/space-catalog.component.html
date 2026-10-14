@@ -6,7 +6,15 @@
 <form class="filters" [formGroup]="form" (ngSubmit)="search()" novalidate>
   <mat-form-field>
     <mat-label>Data</mat-label>
-    <input matInput type="date" formControlName="date" [appFieldErrors]="errors('date')" />
+    <input
+      matInput
+      formControlName="date"
+      placeholder="dd/mm/aaaa"
+      [matDatepicker]="datePicker"
+      [appFieldErrors]="errors('date')"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+    <mat-datepicker #datePicker />
 
     @for (error of errors('date'); track error) {
       <mat-error>{{ error }}</mat-error>
@@ -156,7 +164,7 @@
           <div class="catalog__actions">
             <a
               matButton="outlined"
-              routerLink="/requests/reservas/nova"
+              routerLink="/requests/reservations/new"
               [queryParams]="reservationParams(space)"
               [attr.aria-label]="'Solicitar reserva de ' + space.acronym"
             >

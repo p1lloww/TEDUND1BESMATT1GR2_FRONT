@@ -84,7 +84,7 @@ describe('CourseDetailsPage', () => {
     expect(page.text).toContain('Matutino');
     expect(page.text).toContain('05/10/2026');
     expect(page.button('Escola de Engenharias').getAttribute('href')).toBe(
-      '/academic/centros/ca-1',
+      '/academic/centers/ca-1',
     );
   });
 

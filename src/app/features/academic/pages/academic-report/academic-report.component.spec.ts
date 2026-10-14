@@ -179,7 +179,7 @@ describe('AcademicReportPage', () => {
     expect(page.button('Cadastro docente').getAttribute('aria-current')).toBe('page');
     expect(page.button('Estrutura acadêmica').getAttribute('aria-current')).toBeNull();
     expect(page.button('Estrutura acadêmica').getAttribute('href')).toBe(
-      '/academic/relatorios/estrutura',
+      '/academic/reports/structure',
     );
   });
 

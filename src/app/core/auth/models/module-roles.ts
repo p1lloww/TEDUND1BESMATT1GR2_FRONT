@@ -6,7 +6,6 @@ import { AuthRole } from './auth';
  */
 export const MODULE_ROLES = {
   academic: ['ADMIN'],
-  identity: ['ADMIN'],
   spaces: ['COLLABORATOR'],
   requests: ['USER', 'COLLABORATOR'],
   audit: ['ADMIN'],

@@ -105,7 +105,7 @@ describe('ProfessorDetailsPage', () => {
     expect(page.text).toContain('M-100');
     expect(page.text).toContain('(71) 99999-0000');
     expect(page.button('Escola de Engenharias').getAttribute('href')).toBe(
-      '/academic/centros/ca-1',
+      '/academic/centers/ca-1',
     );
     expect(page.text).toContain('Liberado');
     expect(page.text).toContain('Convite pendente');

@@ -8,7 +8,7 @@ export const SPACES_ROUTES: Routes = [
       import('./pages/space-list/space-list.component').then((component) => component.SpaceList),
   },
   {
-    path: 'novo',
+    path: 'new',
     loadComponent: () =>
       import('./pages/space-form/space-form.component').then((component) => component.SpaceForm),
   },
@@ -20,7 +20,7 @@ export const SPACES_ROUTES: Routes = [
       ),
   },
   {
-    path: ':id/editar',
+    path: ':id/edit',
     loadComponent: () =>
       import('./pages/space-form/space-form.component').then((component) => component.SpaceForm),
   },

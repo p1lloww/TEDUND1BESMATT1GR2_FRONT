@@ -91,7 +91,7 @@ describe('ProfessorForm', () => {
 
       expect(page.text).toContain('O convite para definir a senha foi enviado para ana@ucsal.br.');
       expect(page.text.toLowerCase()).not.toContain('senha provisória');
-      expect(page.button('Abrir docente').getAttribute('href')).toBe('/academic/docentes/doc-1');
+      expect(page.button('Abrir docente').getAttribute('href')).toBe('/academic/professors/doc-1');
       expect(navigations).toEqual([]);
     });
 
@@ -179,7 +179,7 @@ describe('ProfessorForm', () => {
       request.flush(professor());
       await page.settle();
 
-      expect(navigations).toEqual([['/academic/docentes', 'doc-1']]);
+      expect(navigations).toEqual([['/academic/professors', 'doc-1']]);
     });
   });
 });

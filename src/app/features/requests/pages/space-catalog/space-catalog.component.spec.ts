@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { provideSceaMaterial } from '../../../../core/material/material.providers';
 import { PageDriver } from '../../../../shared/testing/page-driver';
 import { apiErrorBody, catalogSpaceDetails } from '../../testing/requests.fixtures';
 import { SpaceCatalogPage } from './space-catalog.component';
@@ -35,7 +36,12 @@ describe('SpaceCatalogPage', () => {
   }> {
     await TestBed.configureTestingModule({
       imports: [SpaceCatalogPage],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideSceaMaterial(),
+      ],
     }).compileComponents();
 
     const http = TestBed.inject(HttpTestingController);
@@ -46,7 +52,7 @@ describe('SpaceCatalogPage', () => {
   }
 
   async function search(page: PageDriver<SpaceCatalogPage>, endTime = '10:00'): Promise<void> {
-    await page.type('input[formControlName="date"]', '2026-10-20');
+    await page.type('input[formControlName="date"]', '20/10/2026');
     await page.type('input[formControlName="startTime"]', '08:00');
     await page.type('input[formControlName="endTime"]', endTime);
     await page.click('Consultar');
@@ -125,7 +131,7 @@ describe('SpaceCatalogPage', () => {
     await page.settle();
 
     expect(page.button('Solicitar reserva').getAttribute('href')).toBe(
-      '/requests/reservas/nova?spaceId=sala-1',
+      '/requests/reservations/new?spaceId=sala-1',
     );
 
     await search(page);
@@ -134,7 +140,7 @@ describe('SpaceCatalogPage', () => {
     await page.settle();
 
     expect(page.button('Solicitar reserva').getAttribute('href')).toBe(
-      '/requests/reservas/nova?spaceId=sala-1&usageDate=2026-10-20&startTime=08:00&endTime=10:00',
+      '/requests/reservations/new?spaceId=sala-1&usageDate=2026-10-20&startTime=08:00&endTime=10:00',
     );
   });
 

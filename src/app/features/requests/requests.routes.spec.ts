@@ -35,29 +35,29 @@ describe('REQUESTS_ROUTES', () => {
   }
 
   it('should take the user profile straight to the reservations', async () => {
-    expect(await open(['USER'], '/requests')).toBe('/requests/reservas');
+    expect(await open(['USER'], '/requests')).toBe('/requests/reservations');
   });
 
   it('should take an account with only the collaborator profile to the reservation review', async () => {
-    expect(await open(['COLLABORATOR'], '/requests')).toBe('/requests/analise-reservas');
+    expect(await open(['COLLABORATOR'], '/requests')).toBe('/requests/reservation-review');
   });
 
   it('should take an account with both profiles to its own reservations', async () => {
-    expect(await open(['USER', 'COLLABORATOR'], '/requests')).toBe('/requests/reservas');
+    expect(await open(['USER', 'COLLABORATOR'], '/requests')).toBe('/requests/reservations');
   });
 
   it('should open the software review to the collaborator profile', async () => {
-    expect(await open(['COLLABORATOR'], '/requests/analise-software')).toBe(
-      '/requests/analise-software',
+    expect(await open(['COLLABORATOR'], '/requests/software-review')).toBe(
+      '/requests/software-review',
     );
   });
 
   it('should refuse the review screens to an account without the collaborator profile', async () => {
-    expect(await open(['USER'], '/requests/analise-reservas')).toBe('/access-denied');
+    expect(await open(['USER'], '/requests/reservation-review')).toBe('/access-denied');
   });
 
   it('should refuse the software review to an account without the collaborator profile', async () => {
-    expect(await open(['USER'], '/requests/analise-software')).toBe('/access-denied');
+    expect(await open(['USER'], '/requests/software-review')).toBe('/access-denied');
   });
 
   it('should keep an account without a profile of the module at its entry', async () => {
@@ -65,32 +65,30 @@ describe('REQUESTS_ROUTES', () => {
   });
 
   it('should open each report only to its own profile', async () => {
-    expect(await open(['USER'], '/requests/relatorios/usuario')).toBe(
-      '/requests/relatorios/usuario',
-    );
+    expect(await open(['USER'], '/requests/reports/user')).toBe('/requests/reports/user');
   });
 
   it('should refuse the report of the collaborator to an account without that profile', async () => {
-    expect(await open(['USER'], '/requests/relatorios/colaborador')).toBe('/access-denied');
+    expect(await open(['USER'], '/requests/reports/collaborator')).toBe('/access-denied');
   });
 
   it('should refuse the report of the user to an account without that profile', async () => {
-    expect(await open(['COLLABORATOR'], '/requests/relatorios/usuario')).toBe('/access-denied');
+    expect(await open(['COLLABORATOR'], '/requests/reports/user')).toBe('/access-denied');
   });
 
   it('should refuse the software screens to an account without the user profile', async () => {
-    expect(await open(['COLLABORATOR'], '/requests/software/nova')).toBe('/access-denied');
+    expect(await open(['COLLABORATOR'], '/requests/software/new')).toBe('/access-denied');
   });
 
   it('should refuse the reservation screens to an account without the user profile', async () => {
-    expect(await open(['COLLABORATOR'], '/requests/reservas/nova')).toBe('/access-denied');
+    expect(await open(['COLLABORATOR'], '/requests/reservations/new')).toBe('/access-denied');
   });
 
   it('should open the consultation of spaces to the user profile (RF038)', async () => {
-    expect(await open(['USER'], '/requests/espacos')).toBe('/requests/espacos');
+    expect(await open(['USER'], '/requests/spaces')).toBe('/requests/spaces');
   });
 
   it('should refuse the consultation of spaces to an account without the user profile', async () => {
-    expect(await open(['COLLABORATOR'], '/requests/espacos')).toBe('/access-denied');
+    expect(await open(['COLLABORATOR'], '/requests/spaces')).toBe('/access-denied');
   });
 });

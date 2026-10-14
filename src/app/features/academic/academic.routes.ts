@@ -12,122 +12,122 @@ export const ACADEMIC_ROUTES: Routes = [
     path: '',
     component: AcademicHome,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'instituicoes' },
+      { path: '', pathMatch: 'full', redirectTo: 'institutions' },
       {
-        path: 'instituicoes',
+        path: 'institutions',
         loadComponent: () =>
           import('./pages/institution-list/institution-list.component').then(
             (component) => component.InstitutionList,
           ),
       },
       {
-        path: 'instituicoes/nova',
+        path: 'institutions/new',
         loadComponent: () =>
           import('./pages/institution-form/institution-form.component').then(
             (component) => component.InstitutionForm,
           ),
       },
       {
-        path: 'instituicoes/:id',
+        path: 'institutions/:id',
         loadComponent: () =>
           import('./pages/institution-details/institution-details.component').then(
             (component) => component.InstitutionDetailsPage,
           ),
       },
       {
-        path: 'instituicoes/:id/editar',
+        path: 'institutions/:id/edit',
         loadComponent: () =>
           import('./pages/institution-form/institution-form.component').then(
             (component) => component.InstitutionForm,
           ),
       },
       {
-        path: 'centros',
+        path: 'centers',
         loadComponent: () =>
           import('./pages/center-list/center-list.component').then(
             (component) => component.CenterList,
           ),
       },
       {
-        path: 'centros/novo',
+        path: 'centers/new',
         loadComponent: () =>
           import('./pages/center-form/center-form.component').then(
             (component) => component.CenterForm,
           ),
       },
       {
-        path: 'centros/:id',
+        path: 'centers/:id',
         loadComponent: () =>
           import('./pages/center-details/center-details.component').then(
             (component) => component.CenterDetailsPage,
           ),
       },
       {
-        path: 'centros/:id/editar',
+        path: 'centers/:id/edit',
         loadComponent: () =>
           import('./pages/center-form/center-form.component').then(
             (component) => component.CenterForm,
           ),
       },
       {
-        path: 'cursos',
+        path: 'courses',
         loadComponent: () =>
           import('./pages/course-list/course-list.component').then(
             (component) => component.CourseList,
           ),
       },
       {
-        path: 'cursos/novo',
+        path: 'courses/new',
         loadComponent: () =>
           import('./pages/course-form/course-form.component').then(
             (component) => component.CourseForm,
           ),
       },
       {
-        path: 'cursos/:id',
+        path: 'courses/:id',
         loadComponent: () =>
           import('./pages/course-details/course-details.component').then(
             (component) => component.CourseDetailsPage,
           ),
       },
       {
-        path: 'cursos/:id/editar',
+        path: 'courses/:id/edit',
         loadComponent: () =>
           import('./pages/course-form/course-form.component').then(
             (component) => component.CourseForm,
           ),
       },
       {
-        path: 'docentes',
+        path: 'professors',
         loadComponent: () =>
           import('./pages/professor-list/professor-list.component').then(
             (component) => component.ProfessorList,
           ),
       },
       {
-        path: 'docentes/novo',
+        path: 'professors/new',
         loadComponent: () =>
           import('./pages/professor-form/professor-form.component').then(
             (component) => component.ProfessorForm,
           ),
       },
       {
-        path: 'docentes/:id',
+        path: 'professors/:id',
         loadComponent: () =>
           import('./pages/professor-details/professor-details.component').then(
             (component) => component.ProfessorDetailsPage,
           ),
       },
       {
-        path: 'docentes/:id/editar',
+        path: 'professors/:id/edit',
         loadComponent: () =>
           import('./pages/professor-form/professor-form.component').then(
             (component) => component.ProfessorForm,
           ),
       },
-      { path: 'relatorios', pathMatch: 'full', redirectTo: 'relatorios/estrutura' },
-      { path: 'relatorios/estrutura', data: { report: 'structure' }, loadComponent: loadReport },
-      { path: 'relatorios/docentes', data: { report: 'professors' }, loadComponent: loadReport },
+      { path: 'reports', pathMatch: 'full', redirectTo: 'reports/structure' },
+      { path: 'reports/structure', data: { report: 'structure' }, loadComponent: loadReport },
+      { path: 'reports/professors', data: { report: 'professors' }, loadComponent: loadReport },
     ],
   },
 ];

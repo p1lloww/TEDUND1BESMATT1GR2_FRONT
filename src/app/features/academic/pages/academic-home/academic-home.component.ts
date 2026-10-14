@@ -11,10 +11,10 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class AcademicHome {
   protected readonly tabs = [
-    { path: 'instituicoes', label: 'IES' },
-    { path: 'centros', label: 'Centros acadêmicos' },
-    { path: 'cursos', label: 'Cursos' },
-    { path: 'docentes', label: 'Docentes' },
-    { path: 'relatorios', label: 'Relatórios' },
+    { path: 'institutions', label: 'IES' },
+    { path: 'centers', label: 'Centros acadêmicos' },
+    { path: 'courses', label: 'Cursos' },
+    { path: 'professors', label: 'Docentes' },
+    { path: 'reports', label: 'Relatórios' },
   ];
 }

@@ -18,7 +18,6 @@ interface NavigationLink {
 
 const NAVIGATION_LINKS: readonly NavigationLink[] = [
   { path: '/academic', label: 'Estrutura', roles: MODULE_ROLES.academic },
-  { path: '/identity', label: 'Identidade', roles: MODULE_ROLES.identity },
   { path: '/spaces', label: 'Espaços', roles: MODULE_ROLES.spaces },
   { path: '/requests', label: 'Solicitações', roles: MODULE_ROLES.requests },
   { path: '/audit', label: 'Auditoria', roles: MODULE_ROLES.audit },
