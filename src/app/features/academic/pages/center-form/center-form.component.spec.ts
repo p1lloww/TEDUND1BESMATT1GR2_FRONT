@@ -83,7 +83,7 @@ describe('CenterForm', () => {
       request.flush(academicCenter({ id: 'ca-9' }));
       await page.settle();
 
-      expect(navigations).toEqual([['/academic/centros', 'ca-9']]);
+      expect(navigations).toEqual([['/academic/centers', 'ca-9']]);
     });
 
     it('should ask for the institution before calling the back-end', async () => {
@@ -145,7 +145,7 @@ describe('CenterForm', () => {
       request.flush(academicCenter());
       await page.settle();
 
-      expect(navigations).toEqual([['/academic/centros', 'ca-1']]);
+      expect(navigations).toEqual([['/academic/centers', 'ca-1']]);
     });
   });
 });

@@ -65,7 +65,7 @@ export class CourseForm implements OnInit {
 
   protected readonly id = this.route.snapshot.paramMap.get('id');
   protected readonly isEditing = this.id !== null;
-  protected readonly backLink = this.id ? ['/academic/cursos', this.id] : ['/academic/cursos'];
+  protected readonly backLink = this.id ? ['/academic/courses', this.id] : ['/academic/courses'];
 
   protected readonly isLoading = signal(true);
   protected readonly isSubmitting = signal(false);
@@ -143,7 +143,7 @@ export class CourseForm implements OnInit {
     this.isSubmitting.set(true);
 
     request.pipe(finalize(() => this.isSubmitting.set(false))).subscribe({
-      next: (course) => void this.router.navigate(['/academic/cursos', course.id]),
+      next: (course) => void this.router.navigate(['/academic/courses', course.id]),
       error: (error: HttpErrorResponse) => {
         this.apiError.set(readApiError(error));
         this.generalError.set(

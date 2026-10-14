@@ -19,19 +19,14 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'esqueci-senha',
+    path: 'forgot-password',
     loadComponent: () =>
       import('./features/identity/pages/forgot-password/forgot-password.component').then(
         (component) => component.ForgotPassword,
       ),
   },
   {
-    path: 'forgot-password',
-    pathMatch: 'full',
-    redirectTo: 'esqueci-senha',
-  },
-  {
-    path: 'definir-senha',
+    path: 'set-password',
     loadComponent: () =>
       import('./features/identity/pages/define-password/define-password.component').then(
         (component) => component.DefinePassword,
@@ -54,15 +49,8 @@ export const routes: Routes = [
         (featureRoutes) => featureRoutes.ACADEMIC_ROUTES,
       ),
   },
-  {
-    path: 'identity',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: MODULE_ROLES.identity },
-    loadChildren: () =>
-      import('./features/identity/identity.routes').then(
-        (featureRoutes) => featureRoutes.IDENTITY_ROUTES,
-      ),
-  },
+  // Perfis, convite e redefinição de senha ficam na página do docente (EST-08).
+  { path: 'identity', redirectTo: '/academic/professors' },
   {
     path: 'spaces',
     canActivate: [authGuard, roleGuard],
@@ -89,6 +77,9 @@ export const routes: Routes = [
       import('./features/audit/audit.routes').then((featureRoutes) => featureRoutes.AUDIT_ROUTES),
   },
   ...developmentRoutes,
+  // Endereços antigos em português (D43): o link dos convites já enviados usa /definir-senha.
+  { path: 'definir-senha', redirectTo: 'set-password' },
+  { path: 'esqueci-senha', redirectTo: 'forgot-password' },
   {
     path: '**',
     redirectTo: 'login',

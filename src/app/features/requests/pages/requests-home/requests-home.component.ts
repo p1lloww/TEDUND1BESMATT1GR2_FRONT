@@ -13,13 +13,13 @@ interface RequestsTab {
 }
 
 const TABS: readonly RequestsTab[] = [
-  { path: 'reservas', label: 'Reservas', roles: ['USER'] },
+  { path: 'reservations', label: 'Reservas', roles: ['USER'] },
   { path: 'software', label: 'Software', roles: ['USER'] },
-  { path: 'espacos', label: 'Espaços', roles: ['USER'] },
-  { path: 'relatorios/usuario', label: 'Meu relatório', roles: ['USER'] },
-  { path: 'analise-reservas', label: 'Analisar reservas', roles: ['COLLABORATOR'] },
-  { path: 'analise-software', label: 'Analisar software', roles: ['COLLABORATOR'] },
-  { path: 'relatorios/colaborador', label: 'Relatório do CA', roles: ['COLLABORATOR'] },
+  { path: 'spaces', label: 'Espaços', roles: ['USER'] },
+  { path: 'reports/user', label: 'Meu relatório', roles: ['USER'] },
+  { path: 'reservation-review', label: 'Analisar reservas', roles: ['COLLABORATOR'] },
+  { path: 'software-review', label: 'Analisar software', roles: ['COLLABORATOR'] },
+  { path: 'reports/collaborator', label: 'Relatório do CA', roles: ['COLLABORATOR'] },
 ];
 
 /** Moldura do módulo Solicitações: as abas que o perfil da conta alcança e a tela escolhida. */

@@ -8,7 +8,7 @@ export const environment = {
 /** Rotas que só existem em desenvolvimento: o guia de estilo vivo, em /guia-de-estilo. */
 export const developmentRoutes: Routes = [
   {
-    path: 'guia-de-estilo',
+    path: 'style-guide',
     loadComponent: () =>
       import('../app/features/style-guide/style-guide.component').then(
         (component) => component.StyleGuide,

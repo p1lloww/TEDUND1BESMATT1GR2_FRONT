@@ -72,7 +72,9 @@ export class ProfessorForm implements OnInit {
 
   protected readonly id = this.route.snapshot.paramMap.get('id');
   protected readonly isEditing = this.id !== null;
-  protected readonly backLink = this.id ? ['/academic/docentes', this.id] : ['/academic/docentes'];
+  protected readonly backLink = this.id
+    ? ['/academic/professors', this.id]
+    : ['/academic/professors'];
 
   protected readonly isLoading = signal(true);
   protected readonly isSubmitting = signal(false);
@@ -131,7 +133,7 @@ export class ProfessorForm implements OnInit {
         .update(this.id, data)
         .pipe(finalize(() => this.isSubmitting.set(false)))
         .subscribe({
-          next: (professor) => void this.router.navigate(['/academic/docentes', professor.id]),
+          next: (professor) => void this.router.navigate(['/academic/professors', professor.id]),
           error: (error: HttpErrorResponse) => this.showError(error),
         });
       return;

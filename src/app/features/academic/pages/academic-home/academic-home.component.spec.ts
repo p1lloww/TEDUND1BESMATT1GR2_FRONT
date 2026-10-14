@@ -27,11 +27,11 @@ describe('AcademicHome', () => {
       'Relatórios',
     ]);
     expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
-      '/instituicoes',
-      '/centros',
-      '/cursos',
-      '/docentes',
-      '/relatorios',
+      '/institutions',
+      '/centers',
+      '/courses',
+      '/professors',
+      '/reports',
     ]);
   });
 });

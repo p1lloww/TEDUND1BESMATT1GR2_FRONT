@@ -2,7 +2,7 @@
   title="Minhas reservas"
   description="Acompanhe, edite ou cancele suas solicitações e confirme a liberação após o uso."
 >
-  <a matButton="filled" routerLink="nova">Nova reserva</a>
+  <a matButton="filled" routerLink="new">Nova reserva</a>
 </app-page-header>
 
 @if (error()) {
@@ -71,7 +71,7 @@
           <a
             matButton
             class="button-small"
-            [routerLink]="[row.request.id, 'editar']"
+            [routerLink]="[row.request.id, 'edit']"
             [attr.aria-label]="'Editar a reserva de ' + (row.request.usageDate | datePtBr)"
           >
             Editar

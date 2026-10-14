@@ -59,7 +59,7 @@ npm test -- --watch=false
 A interface usa o **Angular Material** vestido com a identidade do SCEA. Tudo o que uma tela precisa já está pronto; a referência viva é o **guia de estilo**, que só existe em desenvolvimento:
 
 ```
-npm start  →  http://localhost:4200/guia-de-estilo
+npm start  →  http://localhost:4200/style-guide
 ```
 
 Ele mostra botões, avisos, selos, formulário, tabela com paginação e diálogo de confirmação montados com os componentes reais, nos temas claro e escuro. Ao criar uma tela, copie de `src/app/features/style-guide/`.
@@ -87,12 +87,14 @@ Regras:
 O frontend está organizado em features correspondentes aos módulos do backend:
 
 - `academic`: estrutura acadêmica
-- `identity`: identidade e acesso
+- `identity`: login, definição e recuperação de senha, acesso negado e o serviço de contas (sem entrada própria no menu)
 - `spaces`: espaços, laboratórios, computadores e softwares
 - `requests`: reservas e solicitações
 - `audit`: auditoria
 
 Cada feature possui suas próprias rotas e é carregada sob demanda com lazy loading.
+
+Os caminhos das rotas são em inglês, como o código (D43): `/academic/professors/new`, `/requests/reservations/:id/edit`, `/spaces/:id`. Os textos da tela continuam em português. A antiga entrada `/identity` redireciona para `/academic/professors`: perfis, convite e redefinição de senha ficam na página do docente.
 
 Os recursos compartilhados com toda a aplicação ficam em `core`. O serviço HTTP-base está localizado em `src/app/core/services/api.service.ts`.
 
@@ -119,9 +121,9 @@ Guards e menu só organizam a tela. Quem autoriza cada operação é o back-end 
 
 A recuperação e a definição de senha são realizadas por páginas públicas:
 
-- `/esqueci-senha`: solicita um link de redefinição pelo e-mail;
-- `/definir-senha?token=...`: permite criar uma senha utilizando o token recebido;
-- `/forgot-password`: redireciona para `/esqueci-senha` para manter compatibilidade com links anteriores.
+- `/forgot-password`: solicita um link de redefinição pelo e-mail;
+- `/set-password?token=...`: permite criar uma senha utilizando o token recebido;
+- `/esqueci-senha` e `/definir-senha`: endereços antigos, que redirecionam para os dois acima mantendo o `token`, para os convites já enviados continuarem funcionando (D43).
 
 A página de definição de senha atende tanto ao primeiro acesso por convite quanto à redefinição de uma senha existente. O frontend envia o token e a nova senha para o backend, sem armazenar o token na sessão.
 

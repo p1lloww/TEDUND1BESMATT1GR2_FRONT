@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * Título da página, descrição opcional e ações. Os botões vão como conteúdo:
  *
  * <app-page-header title="Espaços acadêmicos" description="Laboratórios, salas e auditórios.">
- *   <a matButton="filled" routerLink="novo">Cadastrar espaço</a>
+ *   <a matButton="filled" routerLink="new">Cadastrar espaço</a>
  * </app-page-header>
  */
 @Component({

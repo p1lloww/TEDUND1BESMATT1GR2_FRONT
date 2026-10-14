@@ -2,13 +2,19 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import {
+  MatDatepicker,
+  MatDatepickerInput,
+  MatDatepickerToggle,
+} from '@angular/material/datepicker';
+import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { Params, RouterLink } from '@angular/router';
 import { finalize, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 
 import { Alert } from '../../../../shared/components/alert/alert.component';
+import { toIsoDate } from '../../../../shared/dates/iso-date';
 import { PageHeader } from '../../../../shared/components/page-header/page-header.component';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge.component';
 import { FieldErrors } from '../../../../shared/directives/field-errors.directive';
@@ -28,7 +34,7 @@ const FIELDS = ['date', 'startTime', 'endTime'] as const;
 type Field = (typeof FIELDS)[number];
 
 const MESSAGES: Record<Field, Record<string, string>> = {
-  date: { required: 'Informe a data.' },
+  date: { matDatepickerParse: 'Informe a data como dd/mm/aaaa.', required: 'Informe a data.' },
   startTime: { required: 'Informe a hora inicial.' },
   endTime: { required: 'Informe a hora final.' },
 };
@@ -50,10 +56,14 @@ interface AvailabilityResult {
     DatePtBrPipe,
     FieldErrors,
     MatButton,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
     MatError,
     MatFormField,
     MatInput,
     MatLabel,
+    MatSuffix,
     MatProgressBar,
     PageHeader,
     ReactiveFormsModule,
@@ -79,7 +89,7 @@ export class SpaceCatalogPage implements OnInit {
   private readonly apiError = signal<ApiError | null>(null);
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    date: ['', [Validators.required]],
+    date: [null as Date | null, [Validators.required]],
     startTime: ['', [Validators.required]],
     endTime: ['', [Validators.required]],
   });
@@ -99,7 +109,8 @@ export class SpaceCatalogPage implements OnInit {
       return;
     }
 
-    const query = this.form.getRawValue();
+    const values = this.form.getRawValue();
+    const query: AvailabilityQuery = { ...values, date: toIsoDate(values.date) };
 
     this.load(
       this.catalog

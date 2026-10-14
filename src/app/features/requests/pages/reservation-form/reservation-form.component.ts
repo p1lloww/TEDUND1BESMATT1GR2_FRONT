@@ -2,13 +2,19 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import {
+  MatDatepicker,
+  MatDatepickerInput,
+  MatDatepickerToggle,
+} from '@angular/material/datepicker';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin, of } from 'rxjs';
 
 import { Alert } from '../../../../shared/components/alert/alert.component';
+import { fromIsoDate, toIsoDate } from '../../../../shared/dates/iso-date';
 import { PageHeader } from '../../../../shared/components/page-header/page-header.component';
 import { FieldErrors } from '../../../../shared/directives/field-errors.directive';
 import {
@@ -25,7 +31,10 @@ type Field = (typeof FIELDS)[number];
 
 const MESSAGES: Record<Field, Record<string, string>> = {
   spaceId: { required: 'Escolha o espaço.' },
-  usageDate: { required: 'Informe a data de uso.' },
+  usageDate: {
+    matDatepickerParse: 'Informe a data como dd/mm/aaaa.',
+    required: 'Informe a data de uso.',
+  },
   startTime: { required: 'Informe a hora inicial.' },
   endTime: { required: 'Informe a hora final.' },
 };
@@ -42,6 +51,9 @@ interface SpaceOption {
     Alert,
     FieldErrors,
     MatButton,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
     MatError,
     MatFormField,
     MatHint,
@@ -49,6 +61,7 @@ interface SpaceOption {
     MatLabel,
     MatOption,
     MatSelect,
+    MatSuffix,
     PageHeader,
     ReactiveFormsModule,
     RouterLink,
@@ -64,7 +77,6 @@ export class ReservationForm implements OnInit {
 
   protected readonly id = this.route.snapshot.paramMap.get('id');
   protected readonly isEditing = this.id !== null;
-  protected readonly today = localDate(new Date());
 
   protected readonly isLoading = signal(true);
   protected readonly isSubmitting = signal(false);
@@ -76,7 +88,7 @@ export class ReservationForm implements OnInit {
 
   protected readonly form = this.formBuilder.nonNullable.group({
     spaceId: ['', [Validators.required]],
-    usageDate: ['', [Validators.required]],
+    usageDate: [null as Date | null, [Validators.required]],
     startTime: ['', [Validators.required]],
     endTime: ['', [Validators.required]],
   });
@@ -129,14 +141,15 @@ export class ReservationForm implements OnInit {
       return;
     }
 
-    const data = this.form.getRawValue();
+    const values = this.form.getRawValue();
+    const data = { ...values, usageDate: toIsoDate(values.usageDate) };
     const request = this.id
       ? this.reservations.update(this.id, data)
       : this.reservations.create(data);
 
     this.isSubmitting.set(true);
     request.pipe(finalize(() => this.isSubmitting.set(false))).subscribe({
-      next: () => void this.router.navigate(['/requests/reservas']),
+      next: () => void this.router.navigate(['/requests/reservations']),
       error: (error: HttpErrorResponse) => {
         this.apiError.set(readApiError(error));
         this.generalError.set(
@@ -153,7 +166,7 @@ export class ReservationForm implements OnInit {
 
     this.form.patchValue({
       spaceId: spaces.some((space) => space.id === spaceId) ? spaceId : '',
-      usageDate: query.get('usageDate') ?? '',
+      usageDate: fromIsoDate(query.get('usageDate')),
       startTime: query.get('startTime') ?? '',
       endTime: query.get('endTime') ?? '',
     });
@@ -172,18 +185,9 @@ export class ReservationForm implements OnInit {
 
     this.form.setValue({
       spaceId: request.spaceId,
-      usageDate: request.usageDate,
+      usageDate: fromIsoDate(request.usageDate),
       startTime: request.startTime,
       endTime: request.endTime,
     });
   }
-}
-
-/** YYYY-MM-DD in local time, without changing the date through UTC conversion. */
-function localDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
 }

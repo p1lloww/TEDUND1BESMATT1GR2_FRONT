@@ -15,14 +15,14 @@
 <nav class="report-kinds" aria-label="Relatórios do administrador">
   <a
     [matButton]="kind === 'structure' ? 'tonal' : 'text'"
-    routerLink="/academic/relatorios/estrutura"
+    routerLink="/academic/reports/structure"
     [attr.aria-current]="kind === 'structure' ? 'page' : null"
   >
     Estrutura acadêmica
   </a>
   <a
     [matButton]="kind === 'professors' ? 'tonal' : 'text'"
-    routerLink="/academic/relatorios/docentes"
+    routerLink="/academic/reports/professors"
     [attr.aria-current]="kind === 'professors' ? 'page' : null"
   >
     Cadastro docente

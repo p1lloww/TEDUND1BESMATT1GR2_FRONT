@@ -22,10 +22,10 @@ describe('ACADEMIC_ROUTES', () => {
   }
 
   it('should open the reports at the report of the academic structure', async () => {
-    expect(await open('/academic/relatorios')).toBe('/academic/relatorios/estrutura');
+    expect(await open('/academic/reports')).toBe('/academic/reports/structure');
   });
 
   it('should open the report of the registered professors', async () => {
-    expect(await open('/academic/relatorios/docentes')).toBe('/academic/relatorios/docentes');
+    expect(await open('/academic/reports/professors')).toBe('/academic/reports/professors');
   });
 });

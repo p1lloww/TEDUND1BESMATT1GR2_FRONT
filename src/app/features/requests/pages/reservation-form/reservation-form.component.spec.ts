@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 
+import { provideSceaMaterial } from '../../../../core/material/material.providers';
 import { PageDriver } from '../../../../shared/testing/page-driver';
 import {
   apiErrorBody,
@@ -27,6 +28,7 @@ describe('ReservationForm', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        provideSceaMaterial(),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -56,7 +58,7 @@ describe('ReservationForm', () => {
     http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
     await page.settle();
 
-    await page.type('input[type="date"]', '2026-10-20');
+    await page.type('input[formControlName="usageDate"]', '20/10/2026');
     await page.type('input[formControlName="startTime"]', '08:00');
     await page.type('input[formControlName="endTime"]', '10:00');
     page.fixture.componentInstance['form'].controls.spaceId.setValue('lab-1');
@@ -75,7 +77,7 @@ describe('ReservationForm', () => {
     request.flush(reservation());
     await page.settle();
 
-    expect(navigate).toHaveBeenCalledWith(['/requests/reservas']);
+    expect(navigate).toHaveBeenCalledWith(['/requests/reservations']);
   });
 
   it('should load and update only a pending reservation (RF040)', async () => {
@@ -95,6 +97,7 @@ describe('ReservationForm', () => {
     const request = http.expectOne('/api/reservations/res-1');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body.endTime).toBe('11:00');
+    expect(request.request.body.usageDate).toBe('2026-10-20');
     request.flush(reservation({ endTime: '11:00' }));
     await page.settle();
   });
@@ -129,7 +132,7 @@ describe('ReservationForm', () => {
   });
 
   async function fillAndSend(page: PageDriver<ReservationForm>): Promise<void> {
-    await page.type('input[type="date"]', '2026-10-20');
+    await page.type('input[formControlName="usageDate"]', '20/10/2026');
     await page.type('input[formControlName="startTime"]', '10:00');
     await page.type('input[formControlName="endTime"]', '08:00');
     page.fixture.componentInstance['form'].controls.spaceId.setValue('lab-1');
@@ -268,7 +271,35 @@ describe('ReservationForm', () => {
     http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
     await page.settle();
 
-    expect(page.fixture.componentInstance['form'].getRawValue()).toEqual(FROM_CATALOG);
+    expect(page.fixture.componentInstance['form'].getRawValue()).toEqual({
+      ...FROM_CATALOG,
+      usageDate: new Date(2026, 9, 20),
+    });
+  });
+
+  it('should show the usage date as dd/mm/aaaa, whatever the language of the browser', async () => {
+    const { http, page } = await setup(undefined, FROM_CATALOG);
+
+    http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
+    await page.settle();
+
+    const input = page.element.querySelector<HTMLInputElement>(
+      'input[formControlName="usageDate"]',
+    );
+    expect(input?.type).toBe('text');
+    expect(input?.value).toBe('20/10/2026');
+  });
+
+  it('should explain a usage date typed in another format', async () => {
+    const { http, page } = await setup();
+
+    http.expectOne('/api/spaces/catalog').flush([catalogSpace()]);
+    await page.settle();
+    await page.type('input[formControlName="usageDate"]', '2026-10-20');
+    await page.click('Enviar reserva');
+
+    expect(page.text).toContain('Informe a data como dd/mm/aaaa.');
+    http.expectNone('/api/reservations');
   });
 
   it('should not choose a space that is not in the catalog', async () => {

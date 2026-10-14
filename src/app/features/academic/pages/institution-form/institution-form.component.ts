@@ -60,8 +60,8 @@ export class InstitutionForm implements OnInit {
   protected readonly isEditing = this.id !== null;
   /** Para onde "Cancelar" volta: o detalhe na edição, a lista no cadastro. */
   protected readonly backLink = this.id
-    ? ['/academic/instituicoes', this.id]
-    : ['/academic/instituicoes'];
+    ? ['/academic/institutions', this.id]
+    : ['/academic/institutions'];
 
   protected readonly isLoading = signal(this.isEditing);
   protected readonly isSubmitting = signal(false);
@@ -121,7 +121,7 @@ export class InstitutionForm implements OnInit {
     this.isSubmitting.set(true);
 
     request.pipe(finalize(() => this.isSubmitting.set(false))).subscribe({
-      next: (institution) => void this.router.navigate(['/academic/instituicoes', institution.id]),
+      next: (institution) => void this.router.navigate(['/academic/institutions', institution.id]),
       error: (error: HttpErrorResponse) => {
         this.apiError.set(readApiError(error));
         this.generalError.set(

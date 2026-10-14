@@ -1,12 +1,12 @@
 @if (loadError()) {
   <app-page-header title="Docente" />
   <app-alert tone="error">{{ loadError() }}</app-alert>
-  <p><a routerLink="/academic/docentes">Voltar para a lista de docentes</a></p>
+  <p><a routerLink="/academic/professors">Voltar para a lista de docentes</a></p>
 } @else {
   @if (professor(); as professor) {
     <app-page-header [title]="professor.fullName" [description]="professor.centerName">
-      <a matButton routerLink="/academic/docentes">Voltar para a lista</a>
-      <a matButton="outlined" routerLink="editar">Editar dados</a>
+      <a matButton routerLink="/academic/professors">Voltar para a lista</a>
+      <a matButton="outlined" routerLink="edit">Editar dados</a>
 
       @if (professor.status === 'ACTIVE') {
         <button
@@ -45,7 +45,7 @@
         <div>
           <dt>Centro acadêmico</dt>
           <dd>
-            <a [routerLink]="['/academic/centros', professor.centerId]">{{
+            <a [routerLink]="['/academic/centers', professor.centerId]">{{
               professor.centerName
             }}</a>
           </dd>
@@ -130,7 +130,8 @@
                 @if (hasRole(account, role.value)) {
                   <button
                     type="button"
-                    matButton
+                    matButton="outlined"
+                    class="button-small"
                     [disabled]="isAccountBusy()"
                     [attr.aria-label]="'Revogar o perfil ' + role.label"
                     (click)="revoke(account, role.value)"
@@ -141,6 +142,7 @@
                   <button
                     type="button"
                     matButton="outlined"
+                    class="button-small"
                     [disabled]="isAccountBusy()"
                     [attr.aria-label]="'Atribuir o perfil ' + role.label"
                     (click)="grant(account, role.value)"

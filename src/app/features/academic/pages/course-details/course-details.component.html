@@ -1,12 +1,12 @@
 @if (loadError()) {
   <app-page-header title="Curso" />
   <app-alert tone="error">{{ loadError() }}</app-alert>
-  <p><a routerLink="/academic/cursos">Voltar para a lista de cursos</a></p>
+  <p><a routerLink="/academic/courses">Voltar para a lista de cursos</a></p>
 } @else {
   @if (course(); as course) {
     <app-page-header [title]="course.acronym" [description]="course.description">
-      <a matButton routerLink="/academic/cursos">Voltar para a lista</a>
-      <a matButton="outlined" routerLink="editar">Editar dados</a>
+      <a matButton routerLink="/academic/courses">Voltar para a lista</a>
+      <a matButton="outlined" routerLink="edit">Editar dados</a>
 
       @if (course.status === 'ACTIVE') {
         <button type="button" matButton="filled" class="button-danger" (click)="deactivate(course)">
@@ -36,7 +36,7 @@
         <div>
           <dt>Centro acadêmico</dt>
           <dd>
-            <a [routerLink]="['/academic/centros', course.centerId]">{{ course.centerName }}</a>
+            <a [routerLink]="['/academic/centers', course.centerId]">{{ course.centerName }}</a>
           </dd>
         </div>
         <div>

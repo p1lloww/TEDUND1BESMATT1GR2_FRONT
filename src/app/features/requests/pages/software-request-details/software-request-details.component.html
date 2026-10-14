@@ -11,7 +11,7 @@
       <a matButton routerLink="/requests/software">Voltar para a lista</a>
 
       @if (request.status === 'PENDING') {
-        <a matButton="outlined" routerLink="editar">Editar</a>
+        <a matButton="outlined" routerLink="edit">Editar</a>
         <button type="button" matButton="filled" class="button-danger" (click)="cancel()">
           Cancelar solicitação
         </button>
